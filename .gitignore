@@ -91,3 +91,5 @@ embeddings/
 *.db
 *.sqlite
 *.sqlite3
+*.local.md
+*/docs
