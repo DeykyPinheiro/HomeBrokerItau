@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>59bbe3ac-ae93-4ee5-9f37-4683a392195c</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>.</DockerfileContext>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Confluent.Kafka" Version="2.6.0" />
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="MediatR" Version="12.4.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.HealthChecks" Version="2.2.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
+    <PackageReference Include="Quartz" Version="3.13.1" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Distribuicao\HomeBrokerItau.Modules.Distribuicao.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Rebalanceamento\HomeBrokerItau.Modules.Rebalanceamento.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Custodia\HomeBrokerItau.Modules.Custodia.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.IR\HomeBrokerItau.Modules.IR.csproj" />
+  </ItemGroup>
+
+</Project>
