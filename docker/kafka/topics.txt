@@ -1,0 +1,24 @@
+# =============================================================================
+# Tópicos Kafka - HomeBrokerItau
+# =============================================================================
+# Este arquivo lista os tópicos necessários para o sistema.
+# Os tópicos são criados automaticamente pelo serviço 'kafka-init-topics'
+# no docker-compose.yml durante a inicialização.
+#
+# Formato: nome_do_topico:partitions:replication_factor
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Módulo IR (Imposto de Renda)
+# -----------------------------------------------------------------------------
+# Tópico para publicação de eventos de IR dedo-duro (0,005% sobre compras)
+# Schema: IrDedoDuroMessage (JSON)
+ir-dedo-duro:1:1
+
+# -----------------------------------------------------------------------------
+# Possíveis tópicos futuros (descomentar quando necessário)
+# -----------------------------------------------------------------------------
+# compras-executadas:3:1
+# rebalanceamentos:3:1
+# cotacoes-atualizadas:1:1
+# notificacoes-clientes:3:1

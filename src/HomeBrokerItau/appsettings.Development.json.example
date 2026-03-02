@@ -1,0 +1,19 @@
+{
+  "ConnectionStrings": {
+    "Default": "Server=localhost;Port=3307;Database=homebrokeritau;Uid=root;Pwd=root;"
+  },
+  "Kafka": {
+    "BootstrapServers": "localhost:9092",
+    "TopicIR": "ir-dedo-duro"
+  },
+  "Cotacoes": {
+    "Pasta": "cotacoes/"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}
