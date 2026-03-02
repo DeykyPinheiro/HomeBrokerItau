@@ -3,9 +3,11 @@ using HomeBrokerItau.Clientes;
 using HomeBrokerItau.Compras;
 using HomeBrokerItau.Custodia;
 using HomeBrokerItau.Distribuicao;
+using HomeBrokerItau.Extensions;
 using HomeBrokerItau.IR;
 using HomeBrokerItau.Rebalanceamento;
 using HomeBrokerItau.Shared;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 using Serilog.Formatting.Json;
 
@@ -17,21 +19,18 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog((context, services, configuration) =>
-        configuration
-            .ReadFrom.Configuration(context.Configuration)
-            .ReadFrom.Services(services)
-            .WriteTo.Console(new JsonFormatter()));
+    // Configurar Serilog
+    builder.Host.AddCustomSerilog();
 
+    // Configurar OpenTelemetry
+    builder.Services.AddCustomOpenTelemetry(builder.Configuration);
+
+    // Configurar Health Checks
+    builder.Services.AddCustomHealthChecks(builder.Configuration);
+
+    // Configurar Swagger
     builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerGen(options =>
-    {
-        options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
-        {
-            Title = "HomeBrokerItau API",
-            Version = "v1"
-        });
-    });
+    builder.Services.AddCustomSwagger();
 
     builder.Services
         .AddSharedModule()
@@ -43,18 +42,29 @@ try
         .AddCustodiaModule()
         .AddIRModule();
 
-    builder.Services
-        .AddHealthChecks();
-
     var app = builder.Build();
 
-    app.UseSwagger();
-    app.UseSwaggerUI(options =>
+    // Configurar Swagger
+    app.UseCustomSwagger();
+
+    // Health Checks endpoints
+    app.MapHealthChecks("/health", new HealthCheckOptions
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "HomeBrokerItau API v1");
+        Predicate = _ => true,
+        ResponseWriter = HealthCheckResponseWriter.WriteResponse
     });
 
-    app.MapHealthChecks("/health");
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("infra"),
+        ResponseWriter = HealthCheckResponseWriter.WriteResponse
+    });
+
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("self"),
+        ResponseWriter = HealthCheckResponseWriter.WriteResponse
+    });
 
     app.MapGet("/", () => Results.Ok(new { status = "ok", version = "1.0" }));
 
