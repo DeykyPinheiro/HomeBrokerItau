@@ -1,6 +1,7 @@
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Clientes.Domain.Entities;
 using HomeBrokerItau.Modules.Compras.Domain.Entities;
+using HomeBrokerItau.Modules.Cotacoes.Domain.Entities;
 using HomeBrokerItau.Modules.Custodia.Domain.Entities;
 using HomeBrokerItau.Modules.IR.Domain.Entities;
 using HomeBrokerItau.Shared.ValueObjects;
@@ -18,6 +19,7 @@ public class HomeBrokerDbContext : DbContext
     public DbSet<OrdemCompra> OrdensCompra { get; set; } = null!;
     public DbSet<DistribuicaoCompra> DistribuicoesCompra { get; set; } = null!;
     public DbSet<IrDedoDuro> IrDedoDuro { get; set; } = null!;
+    public DbSet<Cotacao> Cotacoes { get; set; } = null!;
 
     public HomeBrokerDbContext(DbContextOptions<HomeBrokerDbContext> options) : base(options)
     {
@@ -35,6 +37,7 @@ public class HomeBrokerDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Custodia.Infrastructure.Persistence.Configurations.CustodiaMasterConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Compras.Infrastructure.Persistence.Configurations.OrdemCompraConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.IR.Infrastructure.Persistence.Configurations.IrDedoDuroConfiguration).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Cotacoes.Infrastructure.Persistence.Configurations.CotacaoConfiguration).Assembly);
 
         base.OnModelCreating(modelBuilder);
     }

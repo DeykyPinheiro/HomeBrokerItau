@@ -1,6 +1,7 @@
 using HomeBrokerItau.Cestas;
 using HomeBrokerItau.Clientes;
 using HomeBrokerItau.Compras;
+using HomeBrokerItau.Cotacoes;
 using HomeBrokerItau.Custodia;
 using HomeBrokerItau.Distribuicao;
 using HomeBrokerItau.Extensions;
@@ -49,7 +50,8 @@ try
         .AddDistribuicaoModule()
         .AddRebalanceamentoModule()
         .AddCustodiaModule()
-        .AddIRModule();
+        .AddIRModule()
+        .AddCotacoesModule();
 
     var app = builder.Build();
 
@@ -76,6 +78,9 @@ try
     });
 
     app.MapGet("/", () => Results.Ok(new { status = "ok", version = "1.0" }));
+
+    // Mapear endpoints dos módulos
+    app.MapCotacoesEndpoints();
 
     app.Run();
 }

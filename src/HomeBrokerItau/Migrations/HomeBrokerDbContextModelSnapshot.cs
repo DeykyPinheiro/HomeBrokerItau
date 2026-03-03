@@ -288,6 +288,103 @@ namespace HomeBrokerItau.Migrations
                     b.ToTable("compras_ordens", (string)null);
                 });
 
+            modelBuilder.Entity("HomeBrokerItau.Modules.Cotacoes.Domain.Entities.Cotacao", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CodigoBdi")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("varchar(2)")
+                        .HasColumnName("codigo_bdi");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("DataPregao")
+                        .HasColumnType("DATE")
+                        .HasColumnName("data_pregao");
+
+                    b.Property<string>("NomeEmpresa")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)")
+                        .HasColumnName("nome_empresa");
+
+                    b.Property<int>("NumeroNegocios")
+                        .HasColumnType("int")
+                        .HasColumnName("numero_negocios");
+
+                    b.Property<decimal>("PrecoAbertura")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("preco_abertura");
+
+                    b.Property<decimal>("PrecoFechamento")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("preco_fechamento");
+
+                    b.Property<decimal>("PrecoMaximo")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("preco_maximo");
+
+                    b.Property<decimal>("PrecoMedio")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("preco_medio");
+
+                    b.Property<decimal>("PrecoMinimo")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("preco_minimo");
+
+                    b.Property<long>("QuantidadeNegociada")
+                        .HasColumnType("bigint")
+                        .HasColumnName("quantidade_negociada");
+
+                    b.Property<string>("Ticker")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)")
+                        .HasColumnName("ticker");
+
+                    b.Property<string>("TipoMercado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("tipo_mercado");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<decimal>("VolumeNegociado")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("volume_negociado");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataPregao")
+                        .HasDatabaseName("IX_cotacoes_data_pregao");
+
+                    b.HasIndex("PrecoFechamento")
+                        .HasDatabaseName("IX_cotacoes_preco_fechamento");
+
+                    b.HasIndex("Ticker", "DataPregao")
+                        .IsUnique()
+                        .HasDatabaseName("IX_cotacoes_ticker_data");
+
+                    b.ToTable("cotacoes_cotacoes", (string)null);
+                });
+
             modelBuilder.Entity("HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote", b =>
                 {
                     b.Property<long>("Id")
