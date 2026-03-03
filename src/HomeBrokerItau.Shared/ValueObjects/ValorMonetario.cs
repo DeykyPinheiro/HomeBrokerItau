@@ -2,7 +2,10 @@ namespace HomeBrokerItau.Shared.ValueObjects;
 
 public record ValorMonetario : ValueObject
 {
-    public decimal Valor { get; }
+    public decimal Valor { get; private set; }
+
+    // Construtor para EF Core
+    private ValorMonetario() { }
 
     public ValorMonetario(decimal valor)
     {

@@ -7,7 +7,9 @@ using HomeBrokerItau.Extensions;
 using HomeBrokerItau.IR;
 using HomeBrokerItau.Rebalanceamento;
 using HomeBrokerItau.Shared;
+using HomeBrokerItau.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Serilog.Formatting.Json;
 
@@ -31,6 +33,13 @@ try
     // Configurar Swagger
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddCustomSwagger();
+
+    // Configurar DbContext
+    builder.Services.AddDbContext<HomeBrokerDbContext>(options =>
+        options.UseMySql(
+            builder.Configuration.GetConnectionString("Default"),
+            new MySqlServerVersion(new Version(8, 0, 40)),
+            mysqlOptions => mysqlOptions.MigrationsAssembly("HomeBrokerItau")));
 
     builder.Services
         .AddSharedModule()

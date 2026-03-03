@@ -6,7 +6,10 @@ public record CPF : ValueObject
 {
     private static readonly Regex FormatoValido = new(@"^\d{11}$", RegexOptions.Compiled);
 
-    public string Valor { get; }
+    public string Valor { get; private set; } = string.Empty;
+
+    // Construtor para EF Core
+    private CPF() { }
 
     public CPF(string valor)
     {
