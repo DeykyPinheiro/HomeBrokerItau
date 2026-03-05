@@ -24,25 +24,55 @@ public class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
             .HasMaxLength(11)
             .IsRequired();
 
-        builder.Property(c => c.Nome).HasMaxLength(200).IsRequired();
+        builder.Property(c => c.Nome).HasMaxLength(100).IsRequired();
 
         builder.Property(c => c.Email)
             .HasConversion(
                 v => v.Endereco,
                 v => new Email(v))
             .HasColumnName("email")
-            .HasMaxLength(255)
+            .HasMaxLength(100)
             .IsRequired();
 
-        builder.Property(c => c.ValorAporteMensal).HasPrecision(18, 2).IsRequired();
-        builder.Property(c => c.DiaVencimentoAporte).IsRequired();
-        builder.Property(c => c.CestaId).HasColumnName("cesta_id").IsRequired();
-        builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
-        builder.Property(c => c.DataAdesao).HasColumnName("data_adesao").IsRequired();
-        builder.Property(c => c.DataCancelamento).HasColumnName("data_cancelamento");
-        builder.Property(c => c.CreatedAt).HasColumnName("created_at").IsRequired();
-        builder.Property(c => c.UpdatedAt).HasColumnName("updated_at").IsRequired();
+        builder.Property(c => c.ValorAporteMensal)
+            .HasColumnName("valor_aporte_mensal")
+            .HasPrecision(18, 2)
+            .IsRequired();
 
+        builder.Property(c => c.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Property(c => c.DataAdesao)
+            .HasColumnName("data_adesao")
+            .IsRequired();
+
+        builder.Property(c => c.DataCancelamento)
+            .HasColumnName("data_cancelamento");
+
+        builder.Property(c => c.CreatedAt)
+            .HasColumnName("created_at")
+            .IsRequired();
+
+        builder.Property(c => c.UpdatedAt)
+            .HasColumnName("updated_at")
+            .IsRequired();
+
+        // Relacionamentos
+        builder.HasOne(c => c.ContaGrafica)
+            .WithOne(cg => cg.Cliente)
+            .HasForeignKey<ContaGrafica>(cg => cg.ClienteId);
+
+        builder.HasOne(c => c.CustodiaFilhote)
+            .WithOne(cf => cf.Cliente)
+            .HasForeignKey<CustodiaFilhote>(cf => cf.ClienteId);
+
+        builder.HasMany(c => c.HistoricoAportes)
+            .WithOne(h => h.Cliente)
+            .HasForeignKey(h => h.ClienteId);
+
+        // Índices
         builder.HasIndex(c => c.Cpf).IsUnique().HasDatabaseName("ix_clientes_cpf");
         builder.HasIndex(c => c.Status).HasDatabaseName("ix_clientes_status");
     }

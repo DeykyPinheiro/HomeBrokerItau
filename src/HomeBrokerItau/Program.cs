@@ -44,7 +44,7 @@ try
 
     builder.Services
         .AddSharedModule()
-        .AddClientesModule()
+        .AddClientesModule(builder.Configuration.GetConnectionString("Default")!)
         .AddCestasModule()
         .AddComprasModule()
         .AddDistribuicaoModule()
