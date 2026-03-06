@@ -1,7 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Swashbuckle.AspNetCore.Annotations;
 using HomeBrokerItau.Modules.Compras.Application.Commands.ExecutarCompraManual;
 using HomeBrokerItau.Modules.Compras.Application.DTOs;
 
@@ -21,16 +20,16 @@ public class AdminComprasController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Executar compra programada manualmente
+    /// </summary>
+    /// <param name="request">Dados da execução manual</param>
+    /// <param name="cancellationToken">Token de cancelamento</param>
+    /// <returns>Resultado da execução</returns>
     [HttpPost("executar")]
-    [SwaggerOperation(
-        Summary = "Executar compra programada manualmente",
-        Description = "Endpoint administrativo para trigger manual do motor de compra programada. " +
-                      "Usar apenas para testes e demonstrações. " +
-                      "Se dataReferencia não informada, usa data atual.",
-        Tags = new[] { "Admin" })]
-    [SwaggerResponse(200, "Execução concluída com sucesso", typeof(ExecucaoManualResponseDto))]
-    [SwaggerResponse(400, "Dados inválidos")]
-    [SwaggerResponse(409, "Já existe execução para a data informada")]
+    [ProducesResponseType(typeof(ExecucaoManualResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ExecucaoManualResponseDto>> ExecutarCompraManual(
         [FromBody] ExecutarCompraManualRequestDto request,
         CancellationToken cancellationToken)
@@ -52,31 +51,19 @@ public class AdminComprasController : ControllerBase
 
         if (resultado.IsFailure)
         {
-            return BadRequest(new { errors = resultado.Errors });
-        }
+            _logger.LogWarning("Execução manual falhou: {Error}", resultado.Error);
 
-        var response = resultado.Value!;
-
-        // Retornar 409 se já foi executado
-        if (response.Status == "JA_EXECUTADO")
-        {
-            return Conflict(new
+            return resultado.Error.Code switch
             {
-                erro = response.Mensagem,
-                codigo = "JA_EXECUTADO",
-                dataReferencia = response.DataReferencia
-            });
+                "CompraProgramada.JaExecutada" => Conflict(new { Erro = resultado.Error.Message }),
+                _ => BadRequest(new { Erro = resultado.Error.Message })
+            };
         }
 
-        return Ok(response);
-    }
-}
+        _logger.LogInformation(
+            "Execução manual concluída - Clientes: {TotalClientes}, Valor: {ValorTotal}",
+            resultado.Value.TotalClientes, resultado.Value.ValorTotalConsolidado);
 
-public record ExecutarCompraManualRequestDto
-{
-    /// <summary>
-    /// Data de referência para execução (opcional). Formato: yyyy-MM-dd
-    /// </summary>
-    /// <example>2026-03-05</example>
-    public DateTime? DataReferencia { get; init; }
+        return Ok(resultado.Value);
+    }
 }

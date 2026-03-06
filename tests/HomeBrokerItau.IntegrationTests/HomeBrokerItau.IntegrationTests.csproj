@@ -14,10 +14,37 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+    <PackageReference Include="FluentAssertions" Version="6.12.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.0" />
+    <PackageReference Include="Testcontainers" Version="3.7.0" />
+    <PackageReference Include="Testcontainers.MySql" Version="3.7.0" />
+    <PackageReference Include="Testcontainers.Kafka" Version="3.7.0" />
+    <PackageReference Include="Confluent.Kafka" Version="2.6.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.13" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
+    <PackageReference Include="MediatR" Version="12.4.1" />
+    <PackageReference Include="Moq" Version="4.20.70" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HomeBrokerItau\HomeBrokerItau.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Custodia\HomeBrokerItau.Modules.Custodia.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.IR\HomeBrokerItau.Modules.IR.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.Test.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
