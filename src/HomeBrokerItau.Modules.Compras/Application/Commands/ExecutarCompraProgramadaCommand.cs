@@ -15,6 +15,8 @@ public class ExecucaoCompraResult
     public long CestaId { get; set; }
     public DateTime DataExecucao { get; set; }
     public bool Sucesso { get; set; }
+    public int TotalAtivosDistribuidos { get; set; }
+    public decimal TotalResiduos { get; set; }
 }
 
 public class Result<T>

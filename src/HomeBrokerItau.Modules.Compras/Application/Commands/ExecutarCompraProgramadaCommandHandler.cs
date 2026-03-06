@@ -18,6 +18,8 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
     private readonly ICompraConsolidadoraService _consolidadoraService;
     private readonly ICalculadoraProporcaoService _calculadoraProporcaoService;
     private readonly ICalculadoraQuantidadeService _calculadoraQuantidadeService;
+    private readonly IDistribuidorProporcionalService _distribuidorProporcionalService;
+    private readonly IDistribuidorCustodiaService _distribuidorCustodiaService;
     private readonly ICestaRepository _cestaRepository;
     private readonly ILogger<ExecutarCompraProgramadaCommandHandler> _logger;
 
@@ -26,6 +28,8 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         ICompraConsolidadoraService consolidadoraService,
         ICalculadoraProporcaoService calculadoraProporcaoService,
         ICalculadoraQuantidadeService calculadoraQuantidadeService,
+        IDistribuidorProporcionalService distribuidorProporcionalService,
+        IDistribuidorCustodiaService distribuidorCustodiaService,
         ICestaRepository cestaRepository,
         ILogger<ExecutarCompraProgramadaCommandHandler> logger)
     {
@@ -33,6 +37,8 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         _consolidadoraService = consolidadoraService;
         _calculadoraProporcaoService = calculadoraProporcaoService;
         _calculadoraQuantidadeService = calculadoraQuantidadeService;
+        _distribuidorProporcionalService = distribuidorProporcionalService;
+        _distribuidorCustodiaService = distribuidorCustodiaService;
         _cestaRepository = cestaRepository;
         _logger = logger;
     }
@@ -124,28 +130,59 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         foreach (var q in quantidades)
         {
             _logger.LogInformation(
-                "Ativo {Ticker}: QtdCalculada={QuantidadeCalculada}, SaldoMaster={SaldoMaster}, QtdFinal={QuantidadeFinal}",
+                "Ativo {Ticker}: QtdCalculada={QuantidadeCalculada}, SaldoMaster={SaldoMaster}, QtdFinal={QuantidadeFinalComprar}",
                 q.Ticker, q.QuantidadeCalculada, q.SaldoMasterDisponivel, q.QuantidadeFinalComprar);
         }
 
-        // 7. Persistir registro de execução
+        // 7. Calcular distribuição proporcional (RN-034, RN-035, RN-036, RN-037)
+        var distribuicoes = _distribuidorProporcionalService.CalcularDistribuicao(proporcoes, quantidades);
+
+        _logger.LogInformation("Distribuições calculadas: {TotalDistribuicoes} registros", distribuicoes.Count);
+
+        foreach (var grupo in distribuicoes.GroupBy(d => d.Ticker))
+        {
+            var residuo = grupo.First().Residuo;
+            _logger.LogInformation(
+                "Distribuições para {Ticker}: {Count} clientes, Resíduo: {Residuo}",
+                grupo.Key, grupo.Count(), residuo);
+        }
+
+        // 8. Distribuir ações para custódias filhotes (RN-038, RN-042)
+        var resultadoDistribuicao = await _distribuidorCustodiaService.DistribuirAcoesAsync(
+            distribuicoes, quantidades, cancellationToken);
+
+        _logger.LogInformation(
+            "Distribuição concluída. Ativos: {TotalAtivos}, Clientes: {TotalClientes}",
+            resultadoDistribuicao.TotalAtivosDistribuidos,
+            resultadoDistribuicao.TotalClientesAtendidos);
+
+        foreach (var residuo in resultadoDistribuicao.Residuos)
+        {
+            _logger.LogInformation(
+                "Resíduo mantido na master - {Ticker}: {Quantidade} ações",
+                residuo.Ticker, residuo.Quantidade);
+        }
+
+        // 9. Persistir registro de execução
         await _compraRepository.RegistrarExecucaoAsync(request.DataReferencia, request.CorrelationId, cancellationToken);
 
-        // 8. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
+        // 10. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
         // await _mediator.Publish(new CompraProgramadaExecutadaEvent(...), cancellationToken);
 
         _logger.LogInformation(
             "[CorrelationId: {CorrelationId}] Execução concluída. Clientes processados: {TotalClientes}",
             request.CorrelationId, agrupamento.TotalClientes);
 
-        // 9. Retornar resultado com métricas
+        // 11. Retornar resultado com métricas
         var resultado = new ExecucaoCompraResult
         {
             TotalClientes = agrupamento.TotalClientes,
             ValorTotalConsolidado = agrupamento.ValorTotalConsolidado,
             CestaId = cestaAtiva.Id,
             DataExecucao = DateTime.Now,
-            Sucesso = true
+            Sucesso = true,
+            TotalAtivosDistribuidos = resultadoDistribuicao.TotalAtivosDistribuidos,
+            TotalResiduos = resultadoDistribuicao.Residuos.Sum(r => r.Quantidade)
         };
 
         return Result<ExecucaoCompraResult>.Success(resultado);
