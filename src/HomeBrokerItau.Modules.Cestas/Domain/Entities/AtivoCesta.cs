@@ -5,18 +5,43 @@ namespace HomeBrokerItau.Modules.Cestas.Domain.Entities;
 public class AtivoCesta : Entity
 {
     public long CestaId { get; private set; }
-    public Cesta Cesta { get; private set; } = null!;
-    public string Ticker { get; private set; } = string.Empty;
+    public string Ticker { get; private set; } = string.Empty;  // Ex: PETR4, VALE3
     public decimal PercentualAlocacao { get; private set; }
-    public int Ordem { get; private set; }
+    public int Ordem { get; private set; }  // Ordem de exibição 1-5
+
+    public Cesta Cesta { get; private set; } = null!;
 
     private AtivoCesta() { }
 
-    public AtivoCesta(long cestaId, string ticker, decimal percentualAlocacao, int ordem)
+    public static Result<AtivoCesta> Criar(string ticker, decimal percentual, int ordem)
     {
-        CestaId = cestaId;
-        Ticker = ticker;
-        PercentualAlocacao = percentualAlocacao;
-        Ordem = ordem;
+        var erros = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(ticker))
+            erros.Add("Ticker é obrigatório");
+
+        if (ticker.Length > 10)
+            erros.Add("Ticker deve ter no máximo 10 caracteres");
+
+        if (percentual <= 0)
+            erros.Add("Percentual deve ser maior que 0 (RN-016)");
+
+        if (percentual > 100)
+            erros.Add("Percentual não pode ser maior que 100");
+
+        if (ordem < 1 || ordem > 5)
+            erros.Add("Ordem deve ser entre 1 e 5");
+
+        if (erros.Any())
+            return Result<AtivoCesta>.Failure(erros);
+
+        var ativo = new AtivoCesta
+        {
+            Ticker = ticker.ToUpper().Trim(),
+            PercentualAlocacao = percentual,
+            Ordem = ordem
+        };
+
+        return Result<AtivoCesta>.Success(ativo);
     }
 }

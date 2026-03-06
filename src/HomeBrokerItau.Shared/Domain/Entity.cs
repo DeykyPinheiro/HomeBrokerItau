@@ -20,7 +20,7 @@ public abstract class Entity
         UpdatedAt = DateTime.UtcNow;
     }
 
-    protected void AddDomainEvent(DomainEvent eventItem)
+    public void AddDomainEvent(DomainEvent eventItem)
     {
         _domainEvents.Add(eventItem);
     }

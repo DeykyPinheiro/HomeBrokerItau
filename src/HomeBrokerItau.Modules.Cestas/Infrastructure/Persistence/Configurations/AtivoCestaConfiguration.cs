@@ -20,6 +20,14 @@ public class AtivoCestaConfiguration : IEntityTypeConfiguration<AtivoCesta>
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(a => a.UpdatedAt).HasColumnName("updated_at").IsRequired();
 
-        builder.HasIndex(a => new { a.CestaId, a.Ticker }).IsUnique().HasDatabaseName("ix_cestas_ativos_cesta_ticker");
+        // Índice único para cesta_id + ticker
+        builder.HasIndex(a => new { a.CestaId, a.Ticker })
+            .IsUnique()
+            .HasDatabaseName("ix_cestas_ativos_cesta_ticker");
+
+        // Índice único para cesta_id + ordem
+        builder.HasIndex(a => new { a.CestaId, a.Ordem })
+            .IsUnique()
+            .HasDatabaseName("ix_cestas_ativos_cesta_ordem");
     }
 }
