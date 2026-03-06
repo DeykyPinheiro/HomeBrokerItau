@@ -39,6 +39,7 @@
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Custodia\HomeBrokerItau.Modules.Custodia.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.IR\HomeBrokerItau.Modules.IR.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Rebalanceamento\HomeBrokerItau.Modules.Rebalanceamento.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,17 +2,26 @@ using HomeBrokerItau.Modules.Cestas.Application.DTOs;
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Events;
+using HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.RebalancearPorMudancaCesta;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace HomeBrokerItau.Modules.Cestas.Application.Commands.AlterarCesta;
 
 public class AlterarCestaCommandHandler : IRequestHandler<AlterarCestaCommand, Result<CadastrarCestaResponseDto>>
 {
     private readonly ICestaRepository _cestaRepository;
+    private readonly IMediator _mediator;
+    private readonly ILogger<AlterarCestaCommandHandler> _logger;
 
-    public AlterarCestaCommandHandler(ICestaRepository cestaRepository)
+    public AlterarCestaCommandHandler(
+        ICestaRepository cestaRepository,
+        IMediator mediator,
+        ILogger<AlterarCestaCommandHandler> logger)
     {
         _cestaRepository = cestaRepository;
+        _mediator = mediator;
+        _logger = logger;
     }
 
     public async Task<Result<CadastrarCestaResponseDto>> Handle(AlterarCestaCommand request, CancellationToken cancellationToken)
@@ -52,6 +61,30 @@ public class AlterarCestaCommandHandler : IRequestHandler<AlterarCestaCommand, R
 
         // RN-019: Publicar evento de cesta alterada
         novaCesta.AddDomainEvent(new CestaAlteradaEvent(cestaAnteriorId, novaCesta.Id));
+
+        // RN-045: Disparar rebalanceamento automaticamente
+        _logger.LogInformation(
+            "Disparando rebalanceamento por mudança de cesta. Anterior: {CestaAnteriorId}, Nova: {CestaNovaId}",
+            cestaAnteriorId, novaCesta.Id);
+
+        var rebalanceamentoCommand = new RebalancearPorMudancaCestaCommand
+        {
+            CestaAnteriorId = cestaAnteriorId,
+            CestaNovaId = novaCesta.Id,
+            DataRebalanceamento = DateTime.UtcNow
+        };
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await _mediator.Send(rebalanceamentoCommand, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao executar rebalanceamento em background");
+            }
+        }, cancellationToken);
 
         // Retornar DTO de resposta
         var response = new CadastrarCestaResponseDto(
