@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using HomeBrokerItau.Modules.Compras.Application.Commands.ExecutarCompraManual;
@@ -53,7 +54,7 @@ public class AdminComprasController : ControllerBase
         {
             _logger.LogWarning("Execução manual falhou: {Error}", resultado.Error);
 
-            return resultado.Error.Code switch
+            return resultado.Error!.Code switch
             {
                 "CompraProgramada.JaExecutada" => Conflict(new { Erro = resultado.Error.Message }),
                 _ => BadRequest(new { Erro = resultado.Error.Message })
@@ -62,7 +63,7 @@ public class AdminComprasController : ControllerBase
 
         _logger.LogInformation(
             "Execução manual concluída - Clientes: {TotalClientes}, Valor: {ValorTotal}",
-            resultado.Value.TotalClientes, resultado.Value.ValorTotalConsolidado);
+            resultado.Value!.TotalClientes, resultado.Value.ValorTotalConsolidado);
 
         return Ok(resultado.Value);
     }

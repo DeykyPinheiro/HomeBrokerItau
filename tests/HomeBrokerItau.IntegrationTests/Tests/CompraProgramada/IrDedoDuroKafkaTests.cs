@@ -125,10 +125,10 @@ public class IrDedoDuroKafkaTests : IAsyncLifetime
         // Criar cesta
         var cestaResult = HomeBrokerItau.Modules.Cestas.Domain.Entities.Cesta.Criar(
             "Teste", "Cesta teste",
-            new List<Helpers.AtivoCestaInput>
+            new List<HomeBrokerItau.Modules.Cestas.Domain.Entities.AtivoCestaInput>
             {
                 new("PETR4", 100m, 1)
-            }.Cast<HomeBrokerItau.Modules.Cestas.Domain.Entities.AtivoCestaInput>().ToList());
+            });
 
         cestaResult.IsSuccess.Should().BeTrue();
         _dbContext.Cestas.Add(cestaResult.Value!);

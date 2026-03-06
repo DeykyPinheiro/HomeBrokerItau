@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Confluent.Kafka;
 using HomeBrokerItau.Modules.Compras.Infrastructure.Configuration;
-using HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.RebalancearPorMudancaCesta;
+using HomeBrokerItau.Modules.Rebalanceamento.Application.DTOs;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 

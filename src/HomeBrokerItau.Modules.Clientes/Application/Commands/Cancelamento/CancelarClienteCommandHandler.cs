@@ -1,5 +1,6 @@
 using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
 using HomeBrokerItau.Modules.Clientes.Domain.Exceptions;
+using HomeBrokerItau.Shared.Domain;
 using MediatR;
 
 namespace HomeBrokerItau.Modules.Clientes.Application.Commands.Cancelamento;

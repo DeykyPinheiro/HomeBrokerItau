@@ -125,9 +125,9 @@ public static class DatabaseSeeder
         }
 
         // Adicionar saldo de PETR4: 100 ações
-        var petr4 = new CustodiaFilhote(custodiaMasterId, "PETR4", 100m, 30.00m);
+        var petr4 = new HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote(custodiaMasterId, "PETR4", 100m, 30.00m);
         // Adicionar saldo de VALE3: 50 ações
-        var vale3 = new CustodiaFilhote(custodiaMasterId, "VALE3", 50m, 60.00m);
+        var vale3 = new HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote(custodiaMasterId, "VALE3", 50m, 60.00m);
 
         custodiaMaster.AdicionarAtivo(petr4);
         custodiaMaster.AdicionarAtivo(vale3);
@@ -151,5 +151,3 @@ public static class DatabaseSeeder
         await context.SaveChangesAsync();
     }
 }
-
-public record AtivoCestaInput(string Ticker, decimal Percentual, int Ordem);

@@ -4,6 +4,8 @@ using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Events;
 using HomeBrokerItau.UnitTests.TestHelpers;
+using MediatR;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 using AtivoCestaInputCmd = HomeBrokerItau.Modules.Cestas.Application.Commands.AlterarCesta.AtivoCestaInput;
@@ -13,12 +15,19 @@ namespace HomeBrokerItau.UnitTests.Modules.Cestas.Application.Commands;
 public class AlterarCestaCommandHandlerTests
 {
     private readonly Mock<ICestaRepository> _cestaRepositoryMock;
+    private readonly Mock<IMediator> _mediatorMock;
+    private readonly Mock<ILogger<AlterarCestaCommandHandler>> _loggerMock;
     private readonly AlterarCestaCommandHandler _handler;
 
     public AlterarCestaCommandHandlerTests()
     {
         _cestaRepositoryMock = new Mock<ICestaRepository>();
-        _handler = new AlterarCestaCommandHandler(_cestaRepositoryMock.Object);
+        _mediatorMock = new Mock<IMediator>();
+        _loggerMock = new Mock<ILogger<AlterarCestaCommandHandler>>();
+        _handler = new AlterarCestaCommandHandler(
+            _cestaRepositoryMock.Object,
+            _mediatorMock.Object,
+            _loggerMock.Object);
     }
 
     [Fact]

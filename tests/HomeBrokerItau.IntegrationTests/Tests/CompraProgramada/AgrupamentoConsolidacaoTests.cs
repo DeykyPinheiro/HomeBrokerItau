@@ -126,7 +126,7 @@ public class AgrupamentoConsolidacaoTests : IAsyncLifetime
 
         // Assert
         consolidacao.Should().NotBeNull();
-        consolidacao.ValorTotal.Should().Be(2000m);
+        consolidacao.Ativos.Sum(a => a.ValorAlocado).Should().Be(2000m);
 
         // Cesta tem 5 ativos com 20% cada
         // PETR4: 2000 * 20% = 400
@@ -134,12 +134,12 @@ public class AgrupamentoConsolidacaoTests : IAsyncLifetime
         // ITUB4: 2000 * 20% = 400
         // BBDC4: 2000 * 20% = 400
         // ABEV3: 2000 * 20% = 400
-        consolidacao.Alocacoes.Should().HaveCount(5);
-        consolidacao.Alocacoes.Sum(a => a.ValorAlocado).Should().Be(2000m);
+        consolidacao.Ativos.Should().HaveCount(5);
+        consolidacao.Ativos.Sum(a => a.ValorAlocado).Should().Be(2000m);
 
-        foreach (var alocacao in consolidacao.Alocacoes)
+        foreach (var ativo in consolidacao.Ativos)
         {
-            alocacao.ValorAlocado.Should().Be(400m);
+            ativo.ValorAlocado.Should().Be(400m);
         }
     }
 }

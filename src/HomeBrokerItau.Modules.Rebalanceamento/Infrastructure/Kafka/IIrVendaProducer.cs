@@ -1,4 +1,4 @@
-using HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.RebalancearPorMudancaCesta;
+using HomeBrokerItau.Modules.Rebalanceamento.Application.DTOs;
 
 namespace HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Kafka;
 

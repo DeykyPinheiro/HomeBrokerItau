@@ -2,6 +2,7 @@ using FluentAssertions;
 using HomeBrokerItau.Infrastructure.Persistence;
 using HomeBrokerItau.IntegrationTests.Fixtures;
 using HomeBrokerItau.IntegrationTests.Helpers;
+using HomeBrokerItau.Modules.Compras.Application.DTOs;
 using HomeBrokerItau.Modules.Compras.Application.Services;
 using HomeBrokerItau.Modules.Compras.Domain.Services;
 using Microsoft.EntityFrameworkCore;
@@ -86,7 +87,7 @@ public class DistribuicaoProporcionalTests : IAsyncLifetime
         var quantidades = new List<QuantidadeAtivoDto>
         {
             // Total de 30 PETR4 disponíveis
-            new() { Ticker = "PETR4", QuantidadeCalculada = 28, SaldoMasterDisponivel = 2, QuantidadeFinalComprar = 28, PrecoUnitario = 35.00m }
+            new() { Ticker = "PETR4", QuantidadeCalculada = 28, SaldoMasterDisponivel = 2, QuantidadeFinalComprar = 28, Cotacao = 35.00m }
         };
 
         // Act
@@ -104,15 +105,15 @@ public class DistribuicaoProporcionalTests : IAsyncLifetime
         distPetr4.Should().HaveCount(3);
 
         var distA = distPetr4.First(d => d.ClienteId == clienteAId);
-        distA.Quantidade.Should().Be(15);
+        distA.QuantidadeDistribuida.Should().Be(15);
 
         var distB = distPetr4.First(d => d.ClienteId == clienteBId);
-        distB.Quantidade.Should().Be(7);
+        distB.QuantidadeDistribuida.Should().Be(7);
 
         var distC = distPetr4.First(d => d.ClienteId == clienteCId);
-        distC.Quantidade.Should().Be(7);
+        distC.QuantidadeDistribuida.Should().Be(7);
 
-        distPetr4.Sum(d => d.Quantidade).Should().Be(29);
+        distPetr4.Sum(d => d.QuantidadeDistribuida).Should().Be(29);
         distPetr4.First().Residuo.Should().Be(1);
     }
 
@@ -138,7 +139,7 @@ public class DistribuicaoProporcionalTests : IAsyncLifetime
 
         var quantidades = new List<QuantidadeAtivoDto>
         {
-            new() { Ticker = "PETR4", QuantidadeCalculada = 100, SaldoMasterDisponivel = 0, QuantidadeFinalComprar = 100, PrecoUnitario = 35.00m }
+            new() { Ticker = "PETR4", QuantidadeCalculada = 100, SaldoMasterDisponivel = 0, QuantidadeFinalComprar = 100, Cotacao = 35.00m }
         };
 
         // Act
@@ -146,8 +147,8 @@ public class DistribuicaoProporcionalTests : IAsyncLifetime
 
         // Assert
         distribuicoes.Should().HaveCount(1);
-        distribuicoes.First().Quantidade.Should().Be(100);
-        distribuicoes.First().PercentualProporcao.Should().Be(100m);
+        distribuicoes.First().QuantidadeDistribuida.Should().Be(100);
+        distribuicoes.First().ProporcaoAplicada.Should().Be(100m);
     }
 
     [Fact]
@@ -169,7 +170,7 @@ public class DistribuicaoProporcionalTests : IAsyncLifetime
                 QuantidadeCalculada = 28,
                 SaldoMasterDisponivel = 2,
                 QuantidadeFinalComprar = 28,
-                PrecoUnitario = 35.00m
+                Cotacao = 35.00m
             }
         };
 
@@ -185,7 +186,7 @@ public class DistribuicaoProporcionalTests : IAsyncLifetime
         // Cliente C (25%): TRUNCAR(30 x 0,25) = 7
         // Total: 29, Resíduo: 1
 
-        distPetr4.Sum(d => d.Quantidade).Should().Be(29);
+        distPetr4.Sum(d => d.QuantidadeDistribuida).Should().Be(29);
         distPetr4.First().Residuo.Should().Be(1);
     }
 }

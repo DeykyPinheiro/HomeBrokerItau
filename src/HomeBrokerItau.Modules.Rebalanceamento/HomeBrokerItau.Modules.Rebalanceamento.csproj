@@ -18,6 +18,7 @@
     <ProjectReference Include="..\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Custodia\HomeBrokerItau.Modules.Custodia.csproj" />
   </ItemGroup>
 
 </Project>

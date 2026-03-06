@@ -1,4 +1,5 @@
 using MediatR;
+using HomeBrokerItau.Shared.Domain;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Commands;
 

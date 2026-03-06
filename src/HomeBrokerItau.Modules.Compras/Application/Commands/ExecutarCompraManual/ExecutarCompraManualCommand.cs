@@ -1,4 +1,6 @@
 using MediatR;
+using HomeBrokerItau.Modules.Compras.Application.DTOs;
+using HomeBrokerItau.Shared.Domain;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Commands.ExecutarCompraManual;
 

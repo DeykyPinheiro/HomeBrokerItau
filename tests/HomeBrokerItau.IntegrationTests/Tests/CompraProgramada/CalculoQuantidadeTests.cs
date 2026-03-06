@@ -101,7 +101,7 @@ public class CalculoQuantidadeTests : IAsyncLifetime
         // Assert
         var petr4 = resultado.FirstOrDefault(r => r.Ticker == "PETR4");
         petr4.Should().NotBeNull();
-        petr4!.SaldoMasterDisponivel.Should().Be(100m);
+        petr4!.SaldoMasterDisponivel.Should().Be(100);
 
         // Valor alocado para PETR4: 2000 * 20% = 400
         // Quantidade calculada: TRUNCAR(400 / 35) = 11

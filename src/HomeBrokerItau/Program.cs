@@ -46,7 +46,7 @@ try
         .AddSharedModule()
         .AddClientesModule(builder.Configuration.GetConnectionString("Default")!)
         .AddCestasModule()
-        .AddComprasModule(builder.Configuration.GetConnectionString("Default")!)
+        .AddComprasModule(builder.Configuration, builder.Configuration.GetConnectionString("Default")!)
         .AddCotacoesModule();
 
     var app = builder.Build();
@@ -88,3 +88,5 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+public partial class Program { }

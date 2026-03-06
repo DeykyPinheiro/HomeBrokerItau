@@ -2,7 +2,7 @@ using HomeBrokerItau.Modules.Cestas.Application.DTOs;
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Events;
-using HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.RebalancearPorMudancaCesta;
+using HomeBrokerItau.Shared.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -60,31 +60,12 @@ public class AlterarCestaCommandHandler : IRequestHandler<AlterarCestaCommand, R
         await _cestaRepository.AdicionarAsync(novaCesta, cancellationToken);
 
         // RN-019: Publicar evento de cesta alterada
+        // O rebalanceamento será disparado automaticamente pelo handler do evento
         novaCesta.AddDomainEvent(new CestaAlteradaEvent(cestaAnteriorId, novaCesta.Id));
 
-        // RN-045: Disparar rebalanceamento automaticamente
         _logger.LogInformation(
-            "Disparando rebalanceamento por mudança de cesta. Anterior: {CestaAnteriorId}, Nova: {CestaNovaId}",
+            "Cesta alterada com sucesso. Anterior: {CestaAnteriorId}, Nova: {CestaNovaId}. Rebalanceamento será processado via evento.",
             cestaAnteriorId, novaCesta.Id);
-
-        var rebalanceamentoCommand = new RebalancearPorMudancaCestaCommand
-        {
-            CestaAnteriorId = cestaAnteriorId,
-            CestaNovaId = novaCesta.Id,
-            DataRebalanceamento = DateTime.UtcNow
-        };
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await _mediator.Send(rebalanceamentoCommand, CancellationToken.None);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Erro ao executar rebalanceamento em background");
-            }
-        }, cancellationToken);
 
         // Retornar DTO de resposta
         var response = new CadastrarCestaResponseDto(

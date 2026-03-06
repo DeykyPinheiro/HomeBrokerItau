@@ -9,6 +9,7 @@ using HomeBrokerItau.Modules.Compras.Application.DTOs;
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Clientes.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
+using HomeBrokerItau.Shared.Domain;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Commands;
 

@@ -1,15 +1,21 @@
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
+using HomeBrokerItau.Modules.Custodia.Application.Interfaces;
+using HomeBrokerItau.Modules.Custodia.Domain.Entities;
 using HomeBrokerItau.Modules.Cotacoes.Application.Interfaces;
 using HomeBrokerItau.Modules.Rebalanceamento.Application.DTOs;
 using HomeBrokerItau.Modules.Rebalanceamento.Application.Services;
+using HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.ValueObjects;
 using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Kafka;
 using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Repositories;
+using HomeBrokerItau.Shared.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using CustodiaFilhote = HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote;
+using ICustodiaFilhoteRepository = HomeBrokerItau.Modules.Custodia.Application.Interfaces.ICustodiaFilhoteRepository;
 
 namespace HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.RebalancearPorMudancaCesta;
 
@@ -227,7 +233,7 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
         {
             if (!cache.ContainsKey(posicao.Ticker.ToUpper()))
             {
-                var cotacao = await _cotacaoRepository.ObterCotacaoPorTickerAsync(posicao.Ticker, cancellationToken);
+                var cotacao = await _cotacaoRepository.ObterUltimaCotacaoPorTickerAsync(posicao.Ticker, cancellationToken);
                 cache[posicao.Ticker.ToUpper()] = cotacao?.PrecoFechamento ?? 0;
             }
 
@@ -239,28 +245,28 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
 
     private async Task AtualizarCustodiaAsync(long clienteId, IEnumerable<VendaRebalanceamento> vendas, IEnumerable<CompraRebalanceamento> compras, CancellationToken cancellationToken)
     {
-        // Implementar atualização da custodia filhote
-        await Task.CompletedTask;
+        var custodias = await _custodiaFilhoteRepository.ObterPorClienteIdAsync(clienteId, cancellationToken);
+        var custodiaDict = custodias.ToDictionary(c => c.Ticker.ToUpper());
+
+        foreach (var venda in vendas)
+        {
+            if (custodiaDict.TryGetValue(venda.Ticker.ToUpper(), out var custodia))
+            {
+                var novaQuantidade = custodia.Quantidade - venda.Quantidade;
+                custodia.AtualizarQuantidade(novaQuantidade, custodia.PrecoMedio);
+                await _custodiaFilhoteRepository.AtualizarAsync(custodia, cancellationToken);
+            }
+        }
+
+        foreach (var compra in compras)
+        {
+            if (custodiaDict.TryGetValue(compra.Ticker.ToUpper(), out var custodia))
+            {
+                var novaQuantidade = custodia.Quantidade + compra.Quantidade;
+                var novoPrecoMedio = ((custodia.Quantidade * custodia.PrecoMedio) + (compra.Quantidade * compra.PrecoCompra)) / novaQuantidade;
+                custodia.AtualizarQuantidade(novaQuantidade, novoPrecoMedio);
+                await _custodiaFilhoteRepository.AtualizarAsync(custodia, cancellationToken);
+            }
+        }
     }
-}
-
-public class IrVendaDto
-{
-    public long ClienteId { get; set; }
-    public string Cpf { get; set; } = string.Empty;
-    public string MesReferencia { get; set; } = string.Empty;
-    public decimal TotalVendasMes { get; set; }
-    public decimal LucroLiquido { get; set; }
-    public decimal Aliquota { get; set; }
-    public decimal ValorIR { get; set; }
-    public List<IrVendaDetalheDto> Detalhes { get; set; } = new();
-}
-
-public class IrVendaDetalheDto
-{
-    public string Ticker { get; set; } = string.Empty;
-    public decimal Quantidade { get; set; }
-    public decimal PrecoVenda { get; set; }
-    public decimal PrecoMedio { get; set; }
-    public decimal Lucro { get; set; }
 }
