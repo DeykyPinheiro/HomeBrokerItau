@@ -27,7 +27,19 @@ public static class ComprasRegistration
         services.AddScoped<IIrDedoDuroService, IrDedoDuroService>();
         services.AddScoped<IIrDedoDuroProducer, IrDedoDuroProducer>();
 
-        // Services existentes
+        // Services de Consolidação e Proporção
+        services.AddScoped<ICompraConsolidadoraService, CompraConsolidadoraService>();
+        services.AddScoped<ICalculadoraProporcaoService, CalculadoraProporcaoService>();
+        services.AddScoped<IDistribuidorProporcionalService, DistribuidorProporcionalService>();
+
+        // Services de Execução de Compra (Tarefa 2.8)
+        services.AddScoped<ICalculadoraQuantidadeService, CalculadoraQuantidadeService>();
+        services.AddScoped<ISeparadorLoteService, SeparadorLoteService>();
+        services.AddScoped<IExecutorCompraService, ExecutorCompraService>();
+        services.AddScoped<ICotacaoProvider, CotacaoProvider>();
+        services.AddScoped<IResiduoCalculator, ResiduoCalculator>();
+
+        // Services de Distribuição
         services.AddScoped<ICalculadoraPrecoMedioService, CalculadoraPrecoMedioService>();
         services.AddScoped<IDistribuidorCustodiaService, DistribuidorCustodiaService>();
 

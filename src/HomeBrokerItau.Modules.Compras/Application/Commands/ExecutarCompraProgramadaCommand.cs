@@ -17,6 +17,8 @@ public class ExecucaoCompraResult
     public bool Sucesso { get; set; }
     public int TotalAtivosDistribuidos { get; set; }
     public decimal TotalResiduos { get; set; }
+    public int TotalOrdensExecutadas { get; set; }
+    public decimal ValorTotalExecutado { get; set; }
 }
 
 public class Result<T>

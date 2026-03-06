@@ -20,6 +20,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
     private readonly ICalculadoraQuantidadeService _calculadoraQuantidadeService;
     private readonly IDistribuidorProporcionalService _distribuidorProporcionalService;
     private readonly IDistribuidorCustodiaService _distribuidorCustodiaService;
+    private readonly IExecutorCompraService _executorCompraService;
     private readonly ICestaRepository _cestaRepository;
     private readonly ILogger<ExecutarCompraProgramadaCommandHandler> _logger;
 
@@ -30,6 +31,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         ICalculadoraQuantidadeService calculadoraQuantidadeService,
         IDistribuidorProporcionalService distribuidorProporcionalService,
         IDistribuidorCustodiaService distribuidorCustodiaService,
+        IExecutorCompraService executorCompraService,
         ICestaRepository cestaRepository,
         ILogger<ExecutarCompraProgramadaCommandHandler> logger)
     {
@@ -39,6 +41,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         _calculadoraQuantidadeService = calculadoraQuantidadeService;
         _distribuidorProporcionalService = distribuidorProporcionalService;
         _distribuidorCustodiaService = distribuidorCustodiaService;
+        _executorCompraService = executorCompraService;
         _cestaRepository = cestaRepository;
         _logger = logger;
     }
@@ -134,7 +137,19 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
                 q.Ticker, q.QuantidadeCalculada, q.SaldoMasterDisponivel, q.QuantidadeFinalComprar);
         }
 
-        // 7. Calcular distribuição proporcional (RN-034, RN-035, RN-036, RN-037)
+        // 7. Executar compras na conta master usando IExecutorCompraService (RN-031, RN-032, RN-033)
+        _logger.LogInformation("[CorrelationId: {CorrelationId}] Executando compras na conta master...", request.CorrelationId);
+        
+        var execucaoCompra = await _executorCompraService.ExecutarComprasAsync(
+            consolidacao, 
+            request.DataReferencia, 
+            cancellationToken);
+
+        _logger.LogInformation(
+            "[CorrelationId: {CorrelationId}] Compras executadas. Total de ordens: {TotalOrdens}, Valor: {ValorTotal:C}",
+            request.CorrelationId, execucaoCompra.Ordens.Count, execucaoCompra.ValorTotalExecutado);
+
+        // 8. Calcular distribuição proporcional (RN-034, RN-035, RN-036, RN-037)
         var distribuicoes = _distribuidorProporcionalService.CalcularDistribuicao(proporcoes, quantidades);
 
         _logger.LogInformation("Distribuições calculadas: {TotalDistribuicoes} registros", distribuicoes.Count);
@@ -147,7 +162,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
                 grupo.Key, grupo.Count(), residuo);
         }
 
-        // 8. Distribuir ações para custódias filhotes (RN-038, RN-042)
+        // 9. Distribuir ações para custódias filhotes (RN-038, RN-042)
         var resultadoDistribuicao = await _distribuidorCustodiaService.DistribuirAcoesAsync(
             distribuicoes, quantidades, cancellationToken);
 
@@ -163,17 +178,17 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
                 residuo.Ticker, residuo.Quantidade);
         }
 
-        // 9. Persistir registro de execução
+        // 10. Persistir registro de execução
         await _compraRepository.RegistrarExecucaoAsync(request.DataReferencia, request.CorrelationId, cancellationToken);
 
-        // 10. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
+        // 11. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
         // await _mediator.Publish(new CompraProgramadaExecutadaEvent(...), cancellationToken);
 
         _logger.LogInformation(
             "[CorrelationId: {CorrelationId}] Execução concluída. Clientes processados: {TotalClientes}",
             request.CorrelationId, agrupamento.TotalClientes);
 
-        // 11. Retornar resultado com métricas
+        // 12. Retornar resultado com métricas
         var resultado = new ExecucaoCompraResult
         {
             TotalClientes = agrupamento.TotalClientes,
@@ -182,7 +197,9 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
             DataExecucao = DateTime.Now,
             Sucesso = true,
             TotalAtivosDistribuidos = resultadoDistribuicao.TotalAtivosDistribuidos,
-            TotalResiduos = resultadoDistribuicao.Residuos.Sum(r => r.Quantidade)
+            TotalResiduos = resultadoDistribuicao.Residuos.Sum(r => r.Quantidade),
+            TotalOrdensExecutadas = execucaoCompra.Ordens.Count,
+            ValorTotalExecutado = execucaoCompra.ValorTotalExecutado
         };
 
         return Result<ExecucaoCompraResult>.Success(resultado);
