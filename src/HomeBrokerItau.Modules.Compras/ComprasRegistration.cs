@@ -21,6 +21,10 @@ public static class ComprasRegistration
         services.AddQuartzScheduler(connectionString);
         services.AddScoped<ICompraProgramadaRepository, CompraProgramadaRepository>();
 
+        // Controllers do módulo
+        services.AddControllers()
+            .AddApplicationPart(typeof(ComprasRegistration).Assembly);
+
         // Services de IR Dedo-Duro
         services.Configure<KafkaSettings>(configuration.GetSection("Kafka"));
         services.AddScoped<ICalculadoraIrService, CalculadoraIrService>();
