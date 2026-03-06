@@ -46,7 +46,7 @@ public class Cesta : Entity, IAggregateRoot
 
             // RN-015: A soma dos percentuais deve ser exatamente 100%
             var somaPercentuais = ativosInput.Sum(a => a.Percentual);
-            if (somaPercentuais != 100)
+            if (somaPercentuais != 100m)
                 erros.Add($"A soma dos percentuais deve ser exatamente 100% (RN-015). Atual: {somaPercentuais}%");
 
             // Validar ordens

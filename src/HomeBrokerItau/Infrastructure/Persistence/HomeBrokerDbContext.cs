@@ -15,7 +15,7 @@ public class HomeBrokerDbContext : DbContext
     public DbSet<Cesta> Cestas { get; set; } = null!;
     public DbSet<AtivoCesta> AtivosCesta { get; set; } = null!;
     public DbSet<CustodiaMaster> CustodiasMaster { get; set; } = null!;
-    public DbSet<CustodiaFilhote> CustodiasFilhote { get; set; } = null!;
+    public DbSet<HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote> CustodiasFilhote { get; set; } = null!;
     public DbSet<OrdemCompra> OrdensCompra { get; set; } = null!;
     public DbSet<DistribuicaoCompra> DistribuicoesCompra { get; set; } = null!;
     public DbSet<IrDedoDuro> IrDedoDuro { get; set; } = null!;

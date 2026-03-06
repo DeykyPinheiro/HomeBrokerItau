@@ -4,7 +4,7 @@ using MediatR;
 
 namespace HomeBrokerItau.Modules.Cotacoes.Application.Queries;
 
-public record ListarCotacoesPorDataQuery(DateTime Data) : IRequest<IEnumerable<Cotacao>>;
+public record ListarCotacoesPorDataQuery(DateTime? Data) : IRequest<IEnumerable<Cotacao>>;
 
 public class ListarCotacoesPorDataQueryHandler : IRequestHandler<ListarCotacoesPorDataQuery, IEnumerable<Cotacao>>
 {
@@ -17,6 +17,13 @@ public class ListarCotacoesPorDataQueryHandler : IRequestHandler<ListarCotacoesP
 
     public async Task<IEnumerable<Cotacao>> Handle(ListarCotacoesPorDataQuery request, CancellationToken cancellationToken)
     {
-        return await _repository.ObterPorDataAsync(request.Data, cancellationToken);
+        if (request.Data.HasValue)
+        {
+            return await _repository.ObterPorDataAsync(request.Data.Value, cancellationToken);
+        }
+        else
+        {
+            return await _repository.ObterUltimasCotacoesAsync(cancellationToken);
+        }
     }
 }

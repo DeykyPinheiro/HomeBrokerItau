@@ -7,6 +7,13 @@
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+
+    <!-- Configuração do Coverlet para cobertura -->
+    <CollectCoverage>true</CollectCoverage>
+    <CoverletOutputFormat>cobertura,json,lcov</CoverletOutputFormat>
+    <CoverletOutput>./coverage/</CoverletOutput>
+    <Threshold>70</Threshold>
+    <ThresholdType>line,branch,method</ThresholdType>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +21,12 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+    <PackageReference Include="Moq" Version="4.20.70" />
+    <PackageReference Include="FluentAssertions" Version="6.12.0" />
+    <PackageReference Include="Bogus" Version="35.5.1" />
+    <PackageReference Include="AutoFixture" Version="4.18.1" />
+    <PackageReference Include="AutoFixture.AutoMoq" Version="4.18.1" />
+    <PackageReference Include="AutoFixture.Xunit2" Version="4.18.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +35,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
   </ItemGroup>
 
 </Project>

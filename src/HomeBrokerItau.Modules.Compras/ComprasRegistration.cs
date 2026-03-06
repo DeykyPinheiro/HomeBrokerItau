@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace HomeBrokerItau.Compras;
+namespace HomeBrokerItau.Modules.Compras;
 
 public static class ComprasRegistration
 {
