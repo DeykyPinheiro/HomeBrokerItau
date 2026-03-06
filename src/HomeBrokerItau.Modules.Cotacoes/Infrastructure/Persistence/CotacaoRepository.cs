@@ -58,4 +58,13 @@ public class CotacaoRepository : ICotacaoRepository
             .OrderBy(c => c.Ticker)
             .ToListAsync(ct);
     }
+
+    public async Task<Cotacao?> ObterUltimaCotacaoPorTickerAsync(string ticker, CancellationToken ct = default)
+    {
+        return await _dbSet
+            .AsNoTracking()
+            .Where(c => c.Ticker == ticker)
+            .OrderByDescending(c => c.DataPregao)
+            .FirstOrDefaultAsync(ct);
+    }
 }

@@ -5,6 +5,7 @@ using HomeBrokerItau.Modules.Compras.Domain.Repositories;
 using HomeBrokerItau.Modules.Compras.Domain.Enums;
 using HomeBrokerItau.Modules.Compras.Domain.Services;
 using HomeBrokerItau.Modules.Compras.Application.Services;
+using HomeBrokerItau.Modules.Compras.Application.DTOs;
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Clientes.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
@@ -16,6 +17,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
     private readonly ICompraProgramadaRepository _compraRepository;
     private readonly ICompraConsolidadoraService _consolidadoraService;
     private readonly ICalculadoraProporcaoService _calculadoraProporcaoService;
+    private readonly ICalculadoraQuantidadeService _calculadoraQuantidadeService;
     private readonly ICestaRepository _cestaRepository;
     private readonly ILogger<ExecutarCompraProgramadaCommandHandler> _logger;
 
@@ -23,12 +25,14 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         ICompraProgramadaRepository compraRepository,
         ICompraConsolidadoraService consolidadoraService,
         ICalculadoraProporcaoService calculadoraProporcaoService,
+        ICalculadoraQuantidadeService calculadoraQuantidadeService,
         ICestaRepository cestaRepository,
         ILogger<ExecutarCompraProgramadaCommandHandler> logger)
     {
         _compraRepository = compraRepository;
         _consolidadoraService = consolidadoraService;
         _calculadoraProporcaoService = calculadoraProporcaoService;
+        _calculadoraQuantidadeService = calculadoraQuantidadeService;
         _cestaRepository = cestaRepository;
         _logger = logger;
     }
@@ -100,17 +104,41 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         _logger.LogInformation("Proporções calculadas: {Proporcoes}",
             string.Join(", ", proporcoes.Select(p => $"{p.Nome}: {p.Percentual:F2}%")));
 
-        // 6. Persistir registro de execução
+        // 6. Calcular quantidades por ativo (RN-027, RN-028, RN-029, RN-030)
+        IReadOnlyCollection<QuantidadeAtivoDto> quantidades;
+        try
+        {
+            quantidades = await _calculadoraQuantidadeService.CalcularQuantidadesAsync(consolidacao, cancellationToken);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(
+                "[CorrelationId: {CorrelationId}] Erro ao calcular quantidades: {Erro}",
+                request.CorrelationId, ex.Message);
+
+            return Result<ExecucaoCompraResult>.Failure(new[] { ex.Message });
+        }
+
+        _logger.LogInformation("Quantidades calculadas para {QuantidadeAtivos} ativos", quantidades.Count);
+
+        foreach (var q in quantidades)
+        {
+            _logger.LogInformation(
+                "Ativo {Ticker}: QtdCalculada={QuantidadeCalculada}, SaldoMaster={SaldoMaster}, QtdFinal={QuantidadeFinal}",
+                q.Ticker, q.QuantidadeCalculada, q.SaldoMasterDisponivel, q.QuantidadeFinalComprar);
+        }
+
+        // 7. Persistir registro de execução
         await _compraRepository.RegistrarExecucaoAsync(request.DataReferencia, request.CorrelationId, cancellationToken);
 
-        // 7. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
+        // 8. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
         // await _mediator.Publish(new CompraProgramadaExecutadaEvent(...), cancellationToken);
 
         _logger.LogInformation(
             "[CorrelationId: {CorrelationId}] Execução concluída. Clientes processados: {TotalClientes}",
             request.CorrelationId, agrupamento.TotalClientes);
 
-        // 8. Retornar resultado com métricas
+        // 9. Retornar resultado com métricas
         var resultado = new ExecucaoCompraResult
         {
             TotalClientes = agrupamento.TotalClientes,

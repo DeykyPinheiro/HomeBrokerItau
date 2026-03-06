@@ -9,4 +9,5 @@ public interface ICotacaoRepository
     Task<Cotacao?> ObterPorTickerEDataAsync(string ticker, DateTime data, CancellationToken ct = default);
     Task<IEnumerable<Cotacao>> ObterPorDataAsync(DateTime data, CancellationToken ct = default);
     Task<IEnumerable<Cotacao>> ObterUltimasCotacoesAsync(CancellationToken ct = default);
+    Task<Cotacao?> ObterUltimaCotacaoPorTickerAsync(string ticker, CancellationToken ct = default);
 }
