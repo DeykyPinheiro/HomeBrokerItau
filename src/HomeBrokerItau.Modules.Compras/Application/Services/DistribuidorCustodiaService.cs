@@ -12,17 +12,20 @@ public class DistribuidorCustodiaService : IDistribuidorCustodiaService
     private readonly ICustodiaFilhoteRepository _custodiaFilhoteRepository;
     private readonly ICustodiaMasterRepository _custodiaMasterRepository;
     private readonly ICalculadoraPrecoMedioService _calculadoraPrecoMedioService;
+    private readonly IIrDedoDuroService _irDedoDuroService;
     private readonly ILogger<DistribuidorCustodiaService> _logger;
 
     public DistribuidorCustodiaService(
         ICustodiaFilhoteRepository custodiaFilhoteRepository,
         ICustodiaMasterRepository custodiaMasterRepository,
         ICalculadoraPrecoMedioService calculadoraPrecoMedioService,
+        IIrDedoDuroService irDedoDuroService,
         ILogger<DistribuidorCustodiaService> logger)
     {
         _custodiaFilhoteRepository = custodiaFilhoteRepository;
         _custodiaMasterRepository = custodiaMasterRepository;
         _calculadoraPrecoMedioService = calculadoraPrecoMedioService;
+        _irDedoDuroService = irDedoDuroService;
         _logger = logger;
     }
 
@@ -68,6 +71,15 @@ public class DistribuidorCustodiaService : IDistribuidorCustodiaService
                     dist.QuantidadeDistribuida,
                     precoUnitario,
                     cancellationToken);
+
+                // RN-054: Calcular e publicar IR dedo-duro para cada distribuição
+                await _irDedoDuroService.ProcessarIrDistribuicaoAsync(
+                    clienteId: dist.ClienteId,
+                    ticker: ticker,
+                    quantidade: dist.QuantidadeDistribuida,
+                    precoUnitario: precoUnitario,
+                    dataOperacao: DateTime.UtcNow,
+                    cancellationToken: cancellationToken);
 
                 clientesAtendidos.Add(dist.ClienteId);
 
