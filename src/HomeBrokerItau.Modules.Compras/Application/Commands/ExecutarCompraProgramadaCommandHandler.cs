@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using HomeBrokerItau.Modules.Compras.Domain.Repositories;
 using HomeBrokerItau.Modules.Compras.Domain.Enums;
+using HomeBrokerItau.Modules.Compras.Domain.Services;
+using HomeBrokerItau.Modules.Compras.Application.Services;
+using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Clientes.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 
@@ -11,16 +14,22 @@ namespace HomeBrokerItau.Modules.Compras.Application.Commands;
 public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCompraProgramadaCommand, Result<ExecucaoCompraResult>>
 {
     private readonly ICompraProgramadaRepository _compraRepository;
-    private readonly DbContext _dbContext;
+    private readonly ICompraConsolidadoraService _consolidadoraService;
+    private readonly ICalculadoraProporcaoService _calculadoraProporcaoService;
+    private readonly ICestaRepository _cestaRepository;
     private readonly ILogger<ExecutarCompraProgramadaCommandHandler> _logger;
 
     public ExecutarCompraProgramadaCommandHandler(
         ICompraProgramadaRepository compraRepository,
-        DbContext dbContext,
+        ICompraConsolidadoraService consolidadoraService,
+        ICalculadoraProporcaoService calculadoraProporcaoService,
+        ICestaRepository cestaRepository,
         ILogger<ExecutarCompraProgramadaCommandHandler> logger)
     {
         _compraRepository = compraRepository;
-        _dbContext = dbContext;
+        _consolidadoraService = consolidadoraService;
+        _calculadoraProporcaoService = calculadoraProporcaoService;
+        _cestaRepository = cestaRepository;
         _logger = logger;
     }
 
@@ -30,7 +39,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
             "[CorrelationId: {CorrelationId}] Iniciando execução de compra programada para {DataReferencia}",
             request.CorrelationId, request.DataReferencia);
 
-        // RN-023: Verificar idempotência - já executou hoje?
+        // 1. Verificar idempotência (já executou hoje?)
         var jaExecutouHoje = await _compraRepository.ExisteExecucaoParaDataAsync(request.DataReferencia, cancellationToken);
         if (jaExecutouHoje)
         {
@@ -46,17 +55,16 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
             });
         }
 
-        // RN-024: Buscar apenas clientes ativos
-        var clientesAtivos = await _dbContext.Set<Cliente>()
-            .AsNoTracking()
-            .Where(c => c.Status == Clientes.Domain.Enums.StatusCliente.Ativo)
-            .ToListAsync(cancellationToken);
+        // 2. Chamar ICompraConsolidadoraService.AgruparClientesAsync (RN-024, RN-025, RN-026)
+        var agrupamento = await _consolidadoraService.AgruparClientesAsync(request.DataReferencia, cancellationToken);
 
-        if (!clientesAtivos.Any())
+        if (agrupamento.TotalClientes == 0)
         {
-            _logger.LogInformation(
+            _logger.LogWarning(
                 "[CorrelationId: {CorrelationId}] Nenhum cliente ativo encontrado para processar.",
                 request.CorrelationId);
+
+            await _compraRepository.RegistrarExecucaoAsync(request.DataReferencia, request.CorrelationId, cancellationToken);
 
             return Result<ExecucaoCompraResult>.Success(new ExecucaoCompraResult
             {
@@ -66,11 +74,11 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
             });
         }
 
-        // Buscar cesta ativa
-        var cestaAtiva = await _dbContext.Set<Cesta>()
-            .AsNoTracking()
-            .Include(c => c.Ativos)
-            .FirstOrDefaultAsync(c => c.EstaAtiva, cancellationToken);
+        _logger.LogInformation("Total de clientes ativos: {TotalClientes}", agrupamento.TotalClientes);
+        _logger.LogInformation("Valor total consolidado: {ValorTotal:C}", agrupamento.ValorTotalConsolidado);
+
+        // 3. Buscar cesta ativa atual
+        var cestaAtiva = await _cestaRepository.ObterCestaAtivaAsync(cancellationToken);
 
         if (cestaAtiva == null)
         {
@@ -81,28 +89,36 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
             return Result<ExecucaoCompraResult>.Failure(new[] { "Nenhuma cesta ativa encontrada" });
         }
 
-        // Agrupar por cesta (preparação para Tarefa 2.2)
-        var clientesPorCesta = clientesAtivos
-            .GroupBy(c => c.Id) // Por enquanto, cada cliente com sua própria configuração
-            .ToList();
+        _logger.LogInformation("Cesta ativa: {CestaId} com {QuantidadeAtivos} ativos", cestaAtiva.Id, cestaAtiva.Ativos.Count);
 
-        _logger.LogInformation(
-            "[CorrelationId: {CorrelationId}] Processando {TotalClientes} clientes ativos com cesta {CestaId}",
-            request.CorrelationId, clientesAtivos.Count, cestaAtiva.Id);
+        // 4. Calcular consolidação por ativo (percentuais da cesta)
+        var consolidacao = await _consolidadoraService.ConsolidarCompraAsync(agrupamento, cestaAtiva.Id, cancellationToken);
 
-        // Registrar execução para garantir idempotência
+        // 5. Calcular proporções (RN-034, RN-035)
+        var proporcoes = _calculadoraProporcaoService.CalcularProporcoes(agrupamento.Clientes);
+
+        _logger.LogInformation("Proporções calculadas: {Proporcoes}",
+            string.Join(", ", proporcoes.Select(p => $"{p.Nome}: {p.Percentual:F2}%")));
+
+        // 6. Persistir registro de execução
         await _compraRepository.RegistrarExecucaoAsync(request.DataReferencia, request.CorrelationId, cancellationToken);
 
+        // 7. Publicar evento de execução concluída (implementação futura via MediatR ou Kafka)
+        // await _mediator.Publish(new CompraProgramadaExecutadaEvent(...), cancellationToken);
+
+        _logger.LogInformation(
+            "[CorrelationId: {CorrelationId}] Execução concluída. Clientes processados: {TotalClientes}",
+            request.CorrelationId, agrupamento.TotalClientes);
+
+        // 8. Retornar resultado com métricas
         var resultado = new ExecucaoCompraResult
         {
-            TotalClientes = clientesAtivos.Count,
+            TotalClientes = agrupamento.TotalClientes,
+            ValorTotalConsolidado = agrupamento.ValorTotalConsolidado,
+            CestaId = cestaAtiva.Id,
             DataExecucao = DateTime.Now,
             Sucesso = true
         };
-
-        _logger.LogInformation(
-            "[CorrelationId: {CorrelationId}] Execução concluída. Total de clientes processados: {TotalClientes}",
-            request.CorrelationId, resultado.TotalClientes);
 
         return Result<ExecucaoCompraResult>.Success(resultado);
     }
