@@ -46,11 +46,7 @@ try
         .AddSharedModule()
         .AddClientesModule(builder.Configuration.GetConnectionString("Default")!)
         .AddCestasModule()
-        .AddComprasModule()
-        .AddDistribuicaoModule()
-        .AddRebalanceamentoModule()
-        .AddCustodiaModule()
-        .AddIRModule()
+        .AddComprasModule(builder.Configuration.GetConnectionString("Default")!)
         .AddCotacoesModule();
 
     var app = builder.Build();

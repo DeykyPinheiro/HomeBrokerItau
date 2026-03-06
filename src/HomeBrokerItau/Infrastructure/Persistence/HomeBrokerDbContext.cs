@@ -20,6 +20,7 @@ public class HomeBrokerDbContext : DbContext
     public DbSet<DistribuicaoCompra> DistribuicoesCompra { get; set; } = null!;
     public DbSet<IrDedoDuro> IrDedoDuro { get; set; } = null!;
     public DbSet<Cotacao> Cotacoes { get; set; } = null!;
+    public DbSet<CompraProgramada> ComprasProgramadas { get; set; } = null!;
 
     public HomeBrokerDbContext(DbContextOptions<HomeBrokerDbContext> options) : base(options)
     {
@@ -36,6 +37,7 @@ public class HomeBrokerDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Cestas.Infrastructure.Persistence.Configurations.CestaConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Custodia.Infrastructure.Persistence.Configurations.CustodiaMasterConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Compras.Infrastructure.Persistence.Configurations.OrdemCompraConfiguration).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Compras.Infrastructure.Persistence.Configurations.CompraProgramadaConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.IR.Infrastructure.Persistence.Configurations.IrDedoDuroConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Cotacoes.Infrastructure.Persistence.Configurations.CotacaoConfiguration).Assembly);
 
