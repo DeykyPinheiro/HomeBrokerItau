@@ -9,8 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HomeBrokerItau.IntegrationTests.Tests.CompraProgramada;
 
-[Collection("CompraProgramada")]
-public class CompraProgramadaFlowTests : IAsyncLifetime
+public class CompraProgramadaFlowTests : IClassFixture<IntegrationTestFixture>, IAsyncLifetime
 {
     private readonly IntegrationTestFixture _fixture;
     private readonly HttpClient _client;

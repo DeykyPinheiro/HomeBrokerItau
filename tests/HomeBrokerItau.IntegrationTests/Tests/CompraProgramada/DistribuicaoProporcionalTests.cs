@@ -10,8 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeBrokerItau.IntegrationTests.Tests.CompraProgramada;
 
-[Collection("CompraProgramada")]
-public class DistribuicaoProporcionalTests : IAsyncLifetime
+public class DistribuicaoProporcionalTests : IClassFixture<IntegrationTestFixture>, IAsyncLifetime
 {
     private readonly IntegrationTestFixture _fixture;
     private HomeBrokerDbContext _dbContext = null!;

@@ -10,8 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HomeBrokerItau.IntegrationTests.Tests.CompraProgramada;
 
-[Collection("CompraProgramada")]
-public class IrDedoDuroKafkaTests : IAsyncLifetime
+public class IrDedoDuroKafkaTests : IClassFixture<IntegrationTestFixture>, IAsyncLifetime
 {
     private readonly IntegrationTestFixture _fixture;
     private readonly HttpClient _client;
