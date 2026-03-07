@@ -14,7 +14,7 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root}"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
       start_period: 30s
     restart: unless-stopped
     networks:
@@ -26,8 +26,14 @@ services:
     ports:
       - "2181:2181"
     environment:
-      ZOOKEEPER_CLIENT_PORT: ${ZOOKEEPER_CLIENT_PORT:-2181}
-      ZOOKEEPER_TICK_TIME: ${ZOOKEEPER_TICK_TIME:-2000}
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo srvr | zookeeper-shell localhost:2181 2>/dev/null | grep -q Mode || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
     restart: unless-stopped
     networks:
       - homebroker-net
@@ -38,15 +44,22 @@ services:
     ports:
       - "9092:9092"
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     environment:
-      KAFKA_BROKER_ID: ${KAFKA_BROKER_ID:-1}
+      KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: ${KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR:-1}
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:29092"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
     restart: unless-stopped
     networks:
       - homebroker-net
@@ -57,7 +70,8 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - kafka
+      kafka:
+        condition: service_healthy
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
@@ -70,17 +84,61 @@ services:
     image: confluentinc/cp-kafka:7.6.0
     container_name: kafka-init-topics_homebrokeritau
     depends_on:
-      - kafka
+      kafka:
+        condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        echo "Aguardando Kafka ficar pronto..."
-        sleep 10
-        kafka-topics --bootstrap-server kafka:29092 --list
         echo "Criando tópico ir-dedo-duro..."
         kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic ir-dedo-duro --partitions 1 --replication-factor 1
         echo "Tópicos criados:"
         kafka-topics --bootstrap-server kafka:29092 --list
+    networks:
+      - homebroker-net
+
+  migrations:
+    build:
+      context: ./src
+      dockerfile: HomeBrokerItau/Dockerfile
+    container_name: migrations_homebrokeritau
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ConnectionStrings__Default: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-homebrokeritau};User=root;Password=${MYSQL_ROOT_PASSWORD:-root};"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    entrypoint: ["dotnet", "HomeBrokerItau.dll", "--migrate-only"]
+    restart: "no"
+    networks:
+      - homebroker-net
+
+  api:
+    build:
+      context: ./src
+      dockerfile: HomeBrokerItau/Dockerfile
+    container_name: api_homebrokeritau
+    ports:
+      - "5160:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Default: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-homebrokeritau};User=root;Password=${MYSQL_ROOT_PASSWORD:-root};"
+      Kafka__BootstrapServers: "kafka:29092"
+      Kafka__TopicIR: "ir-dedo-duro"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
     networks:
       - homebroker-net
 

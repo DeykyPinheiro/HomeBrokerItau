@@ -10,6 +10,7 @@ using HomeBrokerItau.Modules.Rebalanceamento;
 using HomeBrokerItau.Shared;
 using HomeBrokerItau.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Serilog.Formatting.Json;
@@ -42,17 +43,36 @@ try
             new MySqlServerVersion(new Version(8, 0, 40)),
             mysqlOptions => mysqlOptions.MigrationsAssembly("HomeBrokerItau")));
 
-    builder.Services
-        .AddSharedModule()
-        .AddClientesModule(builder.Configuration.GetConnectionString("Default")!)
-        .AddCestasModule()
-        .AddComprasModule(builder.Configuration, builder.Configuration.GetConnectionString("Default")!)
-        .AddCotacoesModule();
+    builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<HomeBrokerDbContext>());
+
+    var migrateOnly = args.Contains("--migrate-only");
+
+    if (!migrateOnly)
+    {
+        builder.Services
+            .AddSharedModule()
+            .AddClientesModule(builder.Configuration.GetConnectionString("Default")!)
+            .AddCestasModule()
+            .AddCustodiaModule()
+            .AddComprasModule(builder.Configuration, builder.Configuration.GetConnectionString("Default")!)
+            .AddCotacoesModule()
+            .AddRebalanceamentoModule();
+    }
 
     var app = builder.Build();
 
+    if (migrateOnly)
+    {
+        Log.Information("Executando migrations...");
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<HomeBrokerDbContext>();
+        await db.Database.MigrateAsync();
+        Log.Information("Migrations concluídas.");
+        return;
+    }
+
     // Configurar Swagger
-    app.UseCustomSwagger();
+    app.UseCustomSwagger(app.Environment);
 
     // Health Checks endpoints
     app.MapHealthChecks("/health", new HealthCheckOptions
@@ -73,7 +93,7 @@ try
         ResponseWriter = HealthCheckResponseWriter.WriteResponse
     });
 
-    app.MapGet("/", () => Results.Ok(new { status = "ok", version = "1.0" }));
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 
     // Mapear endpoints dos módulos
     app.MapCotacoesEndpoints();

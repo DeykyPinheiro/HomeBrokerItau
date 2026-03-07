@@ -15,7 +15,8 @@ public static class QuartzConfigurator
         {
             q.UsePersistentStore(store =>
             {
-                store.UseMySql(mysql =>
+                store.UseJsonSerializer();
+                store.UseMySqlConnector(mysql =>
                 {
                     mysql.ConnectionString = connectionString;
                     mysql.TablePrefix = "QRTZ_";

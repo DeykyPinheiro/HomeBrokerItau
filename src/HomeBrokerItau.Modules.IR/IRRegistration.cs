@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace HomeBrokerItau.IR;
+namespace HomeBrokerItau.Modules.IR;
 
 public static class IRRegistration
 {

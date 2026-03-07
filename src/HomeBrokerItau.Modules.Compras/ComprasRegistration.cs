@@ -8,6 +8,7 @@ using HomeBrokerItau.Modules.Compras.Infrastructure.Scheduling;
 using HomeBrokerItau.Modules.Compras.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Quartz;
 
 namespace HomeBrokerItau.Modules.Compras;
 
@@ -20,6 +21,14 @@ public static class ComprasRegistration
     {
         services.AddQuartzScheduler(connectionString);
         services.AddScoped<ICompraProgramadaRepository, CompraProgramadaRepository>();
+        services.AddScoped<ICustodiaMasterRepository, CustodiaMasterRepository>();
+        services.AddScoped<ICustodiaFilhoteRepository, CustodiaFilhoteRepository>();
+
+        services.AddScoped<IScheduler>(sp =>
+        {
+            var factory = sp.GetRequiredService<ISchedulerFactory>();
+            return factory.GetScheduler().GetAwaiter().GetResult();
+        });
 
         // Controllers do módulo
         services.AddControllers()

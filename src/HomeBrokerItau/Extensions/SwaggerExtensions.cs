@@ -39,8 +39,6 @@ public static class SwaggerExtensions
             {
                 options.IncludeXmlComments(xmlPath);
             }
-
-
         });
 
         return services;
@@ -49,17 +47,23 @@ public static class SwaggerExtensions
     /// <summary>
     /// Configura o middleware do Swagger UI.
     /// </summary>
-    public static IApplicationBuilder UseCustomSwagger(this IApplicationBuilder app)
+    public static IApplicationBuilder UseCustomSwagger(this IApplicationBuilder app, IWebHostEnvironment env)
     {
-        app.UseSwagger();
+        app.UseSwagger(c =>
+        {
+            c.RouteTemplate = "swagger/{documentName}/swagger.json";
+        });
+
         app.UseSwaggerUI(options =>
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "HomeBrokerItau API v1");
+            options.SwaggerEndpoint("./v1/swagger.json", "HomeBrokerItau API v1");
             options.DocumentTitle = "HomeBrokerItau API Documentation";
             options.DefaultModelsExpandDepth(1);
             options.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
             options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.List);
             options.DisplayRequestDuration();
+            options.EnableTryItOutByDefault();
+            options.RoutePrefix = "swagger";
         });
 
         return app;

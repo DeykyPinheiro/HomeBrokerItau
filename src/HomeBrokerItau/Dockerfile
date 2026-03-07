@@ -1,29 +1,32 @@
-# Acesse https://aka.ms/customizecontainer para saber como personalizar seu contêiner de depuração e como o Visual Studio usa este Dockerfile para criar suas imagens para uma depuração mais rápida.
-
-# Esta fase é usada durante a execução no VS no modo rápido (Padrão para a configuração de Depuração)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
-EXPOSE 8081
 
-
-# Esta fase é usada para compilar o projeto de serviço
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["HomeBrokerItau.csproj", "."]
-RUN dotnet restore "./HomeBrokerItau.csproj"
-COPY . .
-WORKDIR "/src/."
-RUN dotnet build "./HomeBrokerItau.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
-# Esta fase é usada para publicar o projeto de serviço a ser copiado para a fase final
+COPY ["HomeBrokerItau/HomeBrokerItau.csproj", "HomeBrokerItau/"]
+COPY ["HomeBrokerItau.Shared/HomeBrokerItau.Shared.csproj", "HomeBrokerItau.Shared/"]
+COPY ["HomeBrokerItau.Modules.Clientes/HomeBrokerItau.Modules.Clientes.csproj", "HomeBrokerItau.Modules.Clientes/"]
+COPY ["HomeBrokerItau.Modules.Cestas/HomeBrokerItau.Modules.Cestas.csproj", "HomeBrokerItau.Modules.Cestas/"]
+COPY ["HomeBrokerItau.Modules.Compras/HomeBrokerItau.Modules.Compras.csproj", "HomeBrokerItau.Modules.Compras/"]
+COPY ["HomeBrokerItau.Modules.Cotacoes/HomeBrokerItau.Modules.Cotacoes.csproj", "HomeBrokerItau.Modules.Cotacoes/"]
+COPY ["HomeBrokerItau.Modules.Custodia/HomeBrokerItau.Modules.Custodia.csproj", "HomeBrokerItau.Modules.Custodia/"]
+COPY ["HomeBrokerItau.Modules.Distribuicao/HomeBrokerItau.Modules.Distribuicao.csproj", "HomeBrokerItau.Modules.Distribuicao/"]
+COPY ["HomeBrokerItau.Modules.IR/HomeBrokerItau.Modules.IR.csproj", "HomeBrokerItau.Modules.IR/"]
+COPY ["HomeBrokerItau.Modules.Rebalanceamento/HomeBrokerItau.Modules.Rebalanceamento.csproj", "HomeBrokerItau.Modules.Rebalanceamento/"]
+
+RUN dotnet restore "HomeBrokerItau/HomeBrokerItau.csproj"
+
+COPY . .
+
+RUN dotnet build "HomeBrokerItau/HomeBrokerItau.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./HomeBrokerItau.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "HomeBrokerItau/HomeBrokerItau.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# Esta fase é usada na produção ou quando executada no VS no modo normal (padrão quando não está usando a configuração de Depuração)
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .

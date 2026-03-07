@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace HomeBrokerItau.Distribuicao;
+namespace HomeBrokerItau.Modules.Distribuicao;
 
 public static class DistribuicaoRegistration
 {
