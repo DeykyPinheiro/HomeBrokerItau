@@ -1,6 +1,6 @@
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
-using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
+using HomeBrokerItau.Modules.Clientes.Contracts.Interfaces;
 using HomeBrokerItau.Modules.Cotacoes.Application.Interfaces;
 using ICustodiaFilhoteRepository = HomeBrokerItau.Modules.Custodia.Application.Interfaces.ICustodiaFilhoteRepository;
 using CustodiaFilhote = HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote;
@@ -10,9 +10,8 @@ using HomeBrokerItau.Modules.Rebalanceamento.Application.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.ValueObjects;
-using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Kafka;
 using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Repositories;
-using HomeBrokerItau.Shared.Domain;
+using BuildingBlocks.Application;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -20,34 +19,31 @@ namespace HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.Rebalancea
 
 public class RebalancearPorDesvioProporcaoCommandHandler : IRequestHandler<RebalancearPorDesvioProporcaoCommand, Result<RebalanceamentoDesvioResultadoDto>>
 {
-    private readonly IClienteRepository _clienteRepository;
+    private readonly IClienteQueryRepository _clienteQueryRepository;
     private readonly ICestaRepository _cestaRepository;
     private readonly ICustodiaFilhoteRepository _custodiaFilhoteRepository;
     private readonly ICotacaoRepository _cotacaoRepository;
     private readonly IAnalisadorDesvioProporcaoService _analisadorDesvio;
     private readonly ICalculadoraIrVendaService _calculadoraIr;
-    private readonly IIrVendaProducer _irVendaProducer;
     private readonly IRebalanceamentoDesvioRepository _rebalanceamentoDesvioRepository;
     private readonly ILogger<RebalancearPorDesvioProporcaoCommandHandler> _logger;
 
     public RebalancearPorDesvioProporcaoCommandHandler(
-        IClienteRepository clienteRepository,
+        IClienteQueryRepository clienteQueryRepository,
         ICestaRepository cestaRepository,
         ICustodiaFilhoteRepository custodiaFilhoteRepository,
         ICotacaoRepository cotacaoRepository,
         IAnalisadorDesvioProporcaoService analisadorDesvio,
         ICalculadoraIrVendaService calculadoraIr,
-        IIrVendaProducer irVendaProducer,
         IRebalanceamentoDesvioRepository rebalanceamentoDesvioRepository,
         ILogger<RebalancearPorDesvioProporcaoCommandHandler> logger)
     {
-        _clienteRepository = clienteRepository;
+        _clienteQueryRepository = clienteQueryRepository;
         _cestaRepository = cestaRepository;
         _custodiaFilhoteRepository = custodiaFilhoteRepository;
         _cotacaoRepository = cotacaoRepository;
         _analisadorDesvio = analisadorDesvio;
         _calculadoraIr = calculadoraIr;
-        _irVendaProducer = irVendaProducer;
         _rebalanceamentoDesvioRepository = rebalanceamentoDesvioRepository;
         _logger = logger;
     }
@@ -67,15 +63,15 @@ public class RebalancearPorDesvioProporcaoCommandHandler : IRequestHandler<Rebal
         List<ClienteInfo> clientes;
         if (request.ClienteId.HasValue)
         {
-            var cliente = await _clienteRepository.ObterPorIdAsync(request.ClienteId.Value, cancellationToken);
+            var cliente = await _clienteQueryRepository.GetByIdAsync(request.ClienteId.Value, cancellationToken);
             if (cliente == null)
                 return Result<RebalanceamentoDesvioResultadoDto>.Failure("Cliente não encontrado");
-            clientes = new List<ClienteInfo> { new ClienteInfo(cliente.Id, cliente.Nome, cliente.Cpf.Valor) };
+            clientes = new List<ClienteInfo> { new ClienteInfo(cliente.Id, cliente.Nome, cliente.Cpf) };
         }
         else
         {
-            var clientesResult = await _clienteRepository.ListarPorStatusAsync("Ativo", 1, int.MaxValue, cancellationToken);
-            clientes = clientesResult.Select(c => new ClienteInfo(c.Id, c.Nome, c.Cpf.Valor)).ToList();
+            var clientesResult = await _clienteQueryRepository.ListarAtivosAsync(cancellationToken);
+            clientes = clientesResult.Select(c => new ClienteInfo(c.Id, c.Nome, c.Cpf)).ToList();
         }
 
         _logger.LogInformation("Total de clientes ativos para análise: {TotalClientes}", clientes.Count);

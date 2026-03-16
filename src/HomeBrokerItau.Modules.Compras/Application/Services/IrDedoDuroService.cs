@@ -1,27 +1,23 @@
-using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
+using HomeBrokerItau.Modules.Clientes.Contracts.Interfaces;
 using HomeBrokerItau.Modules.Compras.Application.DTOs;
 using HomeBrokerItau.Modules.Compras.Domain.Services;
-using HomeBrokerItau.Modules.Compras.Infrastructure.Kafka;
 using Microsoft.Extensions.Logging;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Services;
 
 public class IrDedoDuroService : IIrDedoDuroService
 {
-    private readonly IClienteRepository _clienteRepository;
+    private readonly IClienteQueryRepository _clienteQueryRepository;
     private readonly ICalculadoraIrService _calculadoraIrService;
-    private readonly IIrDedoDuroProducer _irDedoDuroProducer;
     private readonly ILogger<IrDedoDuroService> _logger;
 
     public IrDedoDuroService(
-        IClienteRepository clienteRepository,
+        IClienteQueryRepository clienteQueryRepository,
         ICalculadoraIrService calculadoraIrService,
-        IIrDedoDuroProducer irDedoDuroProducer,
         ILogger<IrDedoDuroService> logger)
     {
-        _clienteRepository = clienteRepository;
+        _clienteQueryRepository = clienteQueryRepository;
         _calculadoraIrService = calculadoraIrService;
-        _irDedoDuroProducer = irDedoDuroProducer;
         _logger = logger;
     }
 
@@ -43,7 +39,7 @@ public class IrDedoDuroService : IIrDedoDuroService
             return;
         }
 
-        var cliente = await _clienteRepository.ObterPorIdAsync(clienteId, cancellationToken);
+        var cliente = await _clienteQueryRepository.GetByIdAsync(clienteId, cancellationToken);
         if (cliente == null)
         {
             _logger.LogError(
@@ -52,10 +48,10 @@ public class IrDedoDuroService : IIrDedoDuroService
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(cliente.Cpf?.Valor))
+        if (string.IsNullOrWhiteSpace(cliente.Cpf))
         {
             _logger.LogError(
-                "Cliente {ClienteId} sem CPF cadastrado. Pulando publicação de IR.",
+                "Cliente {ClienteId} sem CPF cadastrado. Pulando cálculo de IR.",
                 clienteId);
             return;
         }
@@ -69,7 +65,7 @@ public class IrDedoDuroService : IIrDedoDuroService
         var dto = new IrDedoDuroDto
         {
             ClienteId = clienteId,
-            Cpf = cliente.Cpf.Valor,
+            Cpf = cliente.Cpf,
             Ticker = ticker,
             TipoOperacao = "COMPRA",
             Quantidade = quantidade,
@@ -80,6 +76,9 @@ public class IrDedoDuroService : IIrDedoDuroService
             DataOperacao = dataOperacao
         };
 
-        await _irDedoDuroProducer.ProduceAsync(dto, cancellationToken);
+        // TODO: Publicar evento de IR via EventBus (BuildingBlocks.Infrastructure)
+        _logger.LogInformation(
+            "IR calculado para cliente {ClienteId}: {ValorIR:C}",
+            clienteId, calculoIr.ValorIR);
     }
 }

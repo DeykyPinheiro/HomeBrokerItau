@@ -1,4 +1,4 @@
-using HomeBrokerItau.Shared.Domain;
+using BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Cestas.Domain.Events;
 

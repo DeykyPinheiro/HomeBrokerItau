@@ -92,5 +92,3 @@ public class OperacaoCliente
     public List<CompraRebalanceamento> Compras { get; set; } = new();
     public decimal ValorIr { get; set; }
 }
-
-public interface IAggregateRoot { }

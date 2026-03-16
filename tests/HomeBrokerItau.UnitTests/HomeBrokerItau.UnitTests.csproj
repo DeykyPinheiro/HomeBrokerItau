@@ -35,7 +35,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
-    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
+    <ProjectReference Include="..\..\src\Clientes\Clientes.Application\Clientes.Application.csproj" />
+    <ProjectReference Include="..\..\src\Clientes\Clientes.Domain\Clientes.Domain.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />

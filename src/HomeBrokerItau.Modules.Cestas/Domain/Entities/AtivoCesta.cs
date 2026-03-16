@@ -1,4 +1,4 @@
-using HomeBrokerItau.Shared.Domain;
+using BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Cestas.Domain.Entities;
 
@@ -13,7 +13,7 @@ public class AtivoCesta : Entity
 
     private AtivoCesta() { }
 
-    public static Result<AtivoCesta> Criar(string ticker, decimal percentual, int ordem)
+    public static BuildingBlocks.Application.Result<AtivoCesta> Criar(string ticker, decimal percentual, int ordem)
     {
         var erros = new List<string>();
 
@@ -33,7 +33,7 @@ public class AtivoCesta : Entity
             erros.Add("Ordem deve ser entre 1 e 5");
 
         if (erros.Any())
-            return Result<AtivoCesta>.Failure(erros);
+            return BuildingBlocks.Application.Result<AtivoCesta>.Failure(erros);
 
         var ativo = new AtivoCesta
         {
@@ -42,6 +42,6 @@ public class AtivoCesta : Entity
             Ordem = ordem
         };
 
-        return Result<AtivoCesta>.Success(ativo);
+        return BuildingBlocks.Application.Result<AtivoCesta>.Success(ativo);
     }
 }

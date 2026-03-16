@@ -1,5 +1,6 @@
+using BuildingBlocks.Infrastructure;
 using HomeBrokerItau.Modules.Cestas;
-using HomeBrokerItau.Modules.Clientes;
+using HomeBrokerItau.Modules.Clientes.Infrastructure;
 using HomeBrokerItau.Modules.Compras;
 using HomeBrokerItau.Modules.Cotacoes;
 using HomeBrokerItau.Modules.Custodia;
@@ -35,6 +36,19 @@ try
     // Configurar Swagger
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddCustomSwagger();
+
+    // Configurar Controllers (padrão PocMonolitoModularSeparacaoFisica)
+    builder.Services.AddControllers()
+        .ConfigureApplicationPartManager(manager =>
+        {
+            manager.ApplicationParts.Add(new Microsoft.AspNetCore.Mvc.ApplicationParts.AssemblyPart(typeof(HomeBrokerItau.Modules.Clientes.API.Controllers.ClientesController).Assembly));
+        });
+
+    // Configurar Building Blocks Infrastructure
+    builder.Services.AddBuildingBlocksInfrastructure(options =>
+        options.UseMySql(
+            builder.Configuration.GetConnectionString("Default"),
+            new MySqlServerVersion(new Version(8, 0, 40))));
 
     // Configurar DbContext
     builder.Services.AddDbContext<HomeBrokerDbContext>(options =>
@@ -95,8 +109,8 @@ try
 
     app.MapGet("/", () => Results.Redirect("/swagger"));
 
-    // Mapear endpoints dos módulos
-    app.MapCotacoesEndpoints();
+    // Mapear Controllers (padrão PocMonolitoModularSeparacaoFisica)
+    app.MapControllers();
 
     app.Run();
 }

@@ -1,12 +1,11 @@
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
-using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
-using HomeBrokerItau.Modules.Cotacoes.Application.Interfaces;
 using ICustodiaFilhoteRepository = HomeBrokerItau.Modules.Custodia.Application.Interfaces.ICustodiaFilhoteRepository;
 using CustodiaFilhote = HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote;
+using HomeBrokerItau.Modules.Cotacoes.Application.Interfaces;
 using HomeBrokerItau.Modules.Rebalanceamento.Application.DTOs;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
-using HomeBrokerItau.Shared.Domain;
+using BuildingBlocks.Application;
 using MediatR;
 using Microsoft.Extensions.Logging;
 

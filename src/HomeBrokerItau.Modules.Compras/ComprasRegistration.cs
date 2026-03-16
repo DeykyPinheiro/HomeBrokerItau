@@ -30,10 +30,6 @@ public static class ComprasRegistration
             return factory.GetScheduler().GetAwaiter().GetResult();
         });
 
-        // Controllers do módulo
-        services.AddControllers()
-            .AddApplicationPart(typeof(ComprasRegistration).Assembly);
-
         // Services de IR Dedo-Duro
         services.Configure<KafkaSettings>(configuration.GetSection("Kafka"));
         services.AddScoped<ICalculadoraIrService, CalculadoraIrService>();

@@ -1,5 +1,6 @@
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Clientes.Domain.Entities;
+using HomeBrokerItau.Modules.Clientes.Infrastructure.Persistence.Configurations;
 using HomeBrokerItau.Modules.Compras.Domain.Entities;
 using HomeBrokerItau.Modules.Cotacoes.Domain.Entities;
 using HomeBrokerItau.Modules.Custodia.Domain.Entities;
@@ -33,7 +34,7 @@ public class HomeBrokerDbContext : DbContext
         modelBuilder.Ignore<Email>();
 
         // Aplicar configurações de cada módulo (assemblies separados)
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Clientes.Infrastructure.Persistence.Configurations.ClienteConfiguration).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClienteConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Cestas.Infrastructure.Persistence.Configurations.CestaConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Custodia.Infrastructure.Persistence.Configurations.CustodiaMasterConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HomeBrokerItau.Modules.Compras.Infrastructure.Persistence.Configurations.OrdemCompraConfiguration).Assembly);

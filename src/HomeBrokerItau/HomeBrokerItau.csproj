@@ -18,7 +18,7 @@
   <ItemGroup>
     <PackageReference Include="AspNetCore.HealthChecks.Kafka" Version="8.0.1" />
     <PackageReference Include="AspNetCore.HealthChecks.MySql" Version="8.0.1" />
-    <PackageReference Include="Confluent.Kafka" Version="2.6.0" />
+    <PackageReference Include="Confluent.Kafka" Version="2.6.1" />
     <PackageReference Include="FluentValidation" Version="11.11.0" />
     <PackageReference Include="MediatR" Version="12.4.1" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.HealthChecks" Version="2.2.0" />
@@ -45,8 +45,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\BuildingBlocks\BuildingBlocks.Application\BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\BuildingBlocks\BuildingBlocks.Infrastructure\BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
-    <ProjectReference Include="..\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
+    <ProjectReference Include="..\Clientes\Clientes.Api\Clientes.Api.csproj" />
+    <ProjectReference Include="..\Clientes\Clientes.Infrastructure\Clientes.Infrastructure.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />

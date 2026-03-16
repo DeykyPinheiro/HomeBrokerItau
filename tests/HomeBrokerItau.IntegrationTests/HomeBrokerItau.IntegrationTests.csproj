@@ -19,7 +19,7 @@
     <PackageReference Include="Testcontainers" Version="3.7.0" />
     <PackageReference Include="Testcontainers.MySql" Version="3.7.0" />
     <PackageReference Include="Testcontainers.Kafka" Version="3.7.0" />
-    <PackageReference Include="Confluent.Kafka" Version="2.6.0" />
+    <PackageReference Include="Confluent.Kafka" Version="2.6.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.13" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
     <PackageReference Include="MediatR" Version="12.4.1" />
@@ -33,7 +33,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\HomeBrokerItau\HomeBrokerItau.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
-    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Clientes\HomeBrokerItau.Modules.Clientes.csproj" />
+    <ProjectReference Include="..\..\src\Clientes\Clientes.Application\Clientes.Application.csproj" />
+    <ProjectReference Include="..\..\src\Clientes\Clientes.Domain\Clientes.Domain.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Custodia\HomeBrokerItau.Modules.Custodia.csproj" />

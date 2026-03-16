@@ -1,6 +1,6 @@
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
-using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
+using HomeBrokerItau.Modules.Clientes.Contracts.Interfaces;
 using HomeBrokerItau.Modules.Custodia.Application.Interfaces;
 using HomeBrokerItau.Modules.Custodia.Domain.Entities;
 using HomeBrokerItau.Modules.Cotacoes.Application.Interfaces;
@@ -9,9 +9,8 @@ using HomeBrokerItau.Modules.Rebalanceamento.Application.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.ValueObjects;
-using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Kafka;
 using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Repositories;
-using HomeBrokerItau.Shared.Domain;
+using BuildingBlocks.Application;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using CustodiaFilhote = HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote;
@@ -22,33 +21,30 @@ namespace HomeBrokerItau.Modules.Rebalanceamento.Application.Commands.Rebalancea
 public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<RebalancearPorMudancaCestaCommand, Result<RebalanceamentoResultadoDto>>
 {
     private readonly ICestaRepository _cestaRepository;
-    private readonly IClienteRepository _clienteRepository;
+    private readonly IClienteQueryRepository _clienteQueryRepository;
     private readonly ICustodiaFilhoteRepository _custodiaFilhoteRepository;
     private readonly ICotacaoRepository _cotacaoRepository;
     private readonly ICalculadoraRebalanceamentoService _calculadoraRebalanceamento;
     private readonly ICalculadoraIrVendaService _calculadoraIr;
-    private readonly IIrVendaProducer _irVendaProducer;
     private readonly IRebalanceamentoRepository _rebalanceamentoRepository;
     private readonly ILogger<RebalancearPorMudancaCestaCommandHandler> _logger;
 
     public RebalancearPorMudancaCestaCommandHandler(
         ICestaRepository cestaRepository,
-        IClienteRepository clienteRepository,
+        IClienteQueryRepository clienteQueryRepository,
         ICustodiaFilhoteRepository custodiaFilhoteRepository,
         ICotacaoRepository cotacaoRepository,
         ICalculadoraRebalanceamentoService calculadoraRebalanceamento,
         ICalculadoraIrVendaService calculadoraIr,
-        IIrVendaProducer irVendaProducer,
         IRebalanceamentoRepository rebalanceamentoRepository,
         ILogger<RebalancearPorMudancaCestaCommandHandler> logger)
     {
         _cestaRepository = cestaRepository;
-        _clienteRepository = clienteRepository;
+        _clienteQueryRepository = clienteQueryRepository;
         _custodiaFilhoteRepository = custodiaFilhoteRepository;
         _cotacaoRepository = cotacaoRepository;
         _calculadoraRebalanceamento = calculadoraRebalanceamento;
         _calculadoraIr = calculadoraIr;
-        _irVendaProducer = irVendaProducer;
         _rebalanceamentoRepository = rebalanceamentoRepository;
         _logger = logger;
     }
@@ -69,8 +65,7 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
             return Result<RebalanceamentoResultadoDto>.Failure("Nova cesta não encontrada");
 
         // 2. Buscar todos os clientes ativos
-        var clientes = await _clienteRepository.ListarPorStatusAsync("Ativo", 1, int.MaxValue, cancellationToken);
-        var clientesAtivos = clientes.Where(c => c.Status.ToString() == "Ativo").ToList();
+        var clientesAtivos = await _clienteQueryRepository.ListarAtivosAsync(cancellationToken);
 
         _logger.LogInformation("Total de clientes ativos para rebalanceamento: {TotalClientes}", clientesAtivos.Count);
 

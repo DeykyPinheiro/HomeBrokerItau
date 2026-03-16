@@ -1,26 +1,23 @@
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
-using HomeBrokerItau.Modules.Clientes.Application.Interfaces;
-using HomeBrokerItau.Modules.Clientes.Domain.Entities;
-using HomeBrokerItau.Modules.Clientes.Domain.Enums;
+using HomeBrokerItau.Modules.Clientes.Contracts.Interfaces;
 using HomeBrokerItau.Modules.Compras.Application.DTOs;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Services;
 
 public class CompraConsolidadoraService : ICompraConsolidadoraService
 {
-    private readonly IClienteRepository _clienteRepository;
+    private readonly IClienteQueryRepository _clienteQueryRepository;
     private readonly ICestaRepository _cestaRepository;
     private readonly ILogger<CompraConsolidadoraService> _logger;
 
     public CompraConsolidadoraService(
-        IClienteRepository clienteRepository,
+        IClienteQueryRepository clienteQueryRepository,
         ICestaRepository cestaRepository,
         ILogger<CompraConsolidadoraService> logger)
     {
-        _clienteRepository = clienteRepository;
+        _clienteQueryRepository = clienteQueryRepository;
         _cestaRepository = cestaRepository;
         _logger = logger;
     }
@@ -29,9 +26,8 @@ public class CompraConsolidadoraService : ICompraConsolidadoraService
     {
         _logger.LogInformation("Iniciando agrupamento de clientes para {DataReferencia}", dataReferencia);
 
-        // RN-024: Buscar apenas clientes com Ativo = true
-        var todosClientes = await _clienteRepository.ListarAsync(1, int.MaxValue, cancellationToken);
-        var clientesAtivos = todosClientes.Where(c => c.Status == StatusCliente.Ativo).ToList();
+        // RN-024: Buscar apenas clientes ativos
+        var clientesAtivos = await _clienteQueryRepository.ListarAtivosAsync(cancellationToken);
 
         if (!clientesAtivos.Any())
         {

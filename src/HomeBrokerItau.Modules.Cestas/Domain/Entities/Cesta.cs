@@ -1,7 +1,7 @@
+using BuildingBlocks.Domain;
 using HomeBrokerItau.Modules.Cestas.Domain.Enums;
 using HomeBrokerItau.Modules.Cestas.Domain.Events;
 using HomeBrokerItau.Modules.Cestas.Domain.Exceptions;
-using HomeBrokerItau.Shared.Domain;
 
 namespace HomeBrokerItau.Modules.Cestas.Domain.Entities;
 
@@ -21,7 +21,7 @@ public class Cesta : Entity, IAggregateRoot
     public bool EstaAtiva => Status == StatusCesta.Ativa;
 
     // Factory method para criar nova cesta ativa
-    public static Result<Cesta> Criar(string nome, string descricao, List<AtivoCestaInput> ativosInput)
+    public static BuildingBlocks.Application.Result<Cesta> Criar(string nome, string descricao, List<AtivoCestaInput> ativosInput)
     {
         var erros = new List<string>();
 
@@ -55,7 +55,7 @@ public class Cesta : Entity, IAggregateRoot
         }
 
         if (erros.Any())
-            return Result<Cesta>.Failure(erros);
+            return BuildingBlocks.Application.Result<Cesta>.Failure(erros);
 
         var cesta = new Cesta
         {
@@ -78,7 +78,7 @@ public class Cesta : Entity, IAggregateRoot
             }
         }
 
-        return Result<Cesta>.Success(cesta);
+        return BuildingBlocks.Application.Result<Cesta>.Success(cesta);
     }
 
     // RN-017: Desativar cesta atual
@@ -92,9 +92,6 @@ public class Cesta : Entity, IAggregateRoot
         SetUpdatedAt();
     }
 }
-
-// Interface marker para Aggregate Root
-public interface IAggregateRoot { }
 
 // Input para criação de ativo na cesta
 public record AtivoCestaInput(
