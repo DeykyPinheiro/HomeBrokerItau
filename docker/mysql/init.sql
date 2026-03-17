@@ -18,6 +18,20 @@ CREATE TABLE IF NOT EXISTS `outbox`.`OutboxMessages` (
     INDEX `IX_OutboxMessages_Unprocessed` (`ProcessedOn`, `RetryCount`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Observação: no MySQL, "schema" = "database". O provider pode não prefixar o nome do schema.
+-- Para evitar falhas no BackgroundService, também criamos a tabela no database padrão.
+CREATE TABLE IF NOT EXISTS `OutboxMessages` (
+    `Id` CHAR(36) NOT NULL,
+    `EventType` VARCHAR(500) NOT NULL,
+    `Payload` LONGTEXT NOT NULL,
+    `OccurredOn` DATETIME(6) NOT NULL,
+    `ProcessedOn` DATETIME(6) NULL,
+    `Error` LONGTEXT NULL,
+    `RetryCount` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`Id`),
+    INDEX `IX_OutboxMessages_Unprocessed` (`ProcessedOn`, `RetryCount`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Tabelas do Quartz.NET para persistência de jobs
 CREATE TABLE IF NOT EXISTS QRTZ_JOB_DETAILS (
     SCHED_NAME VARCHAR(120) NOT NULL,

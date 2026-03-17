@@ -15,6 +15,10 @@ public static class SwaggerExtensions
     {
         services.AddSwaggerGen(options =>
         {
+            // Evita conflito de schemaId quando existem tipos com o mesmo nome em namespaces diferentes
+            // (ex.: AtivoCestaInput em commands distintos).
+            options.CustomSchemaIds(type => type.FullName);
+
             options.SwaggerDoc("v1", new OpenApiInfo
             {
                 Title = "HomeBrokerItau API",
