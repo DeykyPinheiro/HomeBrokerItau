@@ -1,5 +1,5 @@
 using FluentAssertions;
-using HomeBrokerItau.Shared.ValueObjects;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain.ValueObjects;
 using Xunit;
 
 namespace HomeBrokerItau.UnitTests.Modules.Clientes.Domain.ValueObjects;

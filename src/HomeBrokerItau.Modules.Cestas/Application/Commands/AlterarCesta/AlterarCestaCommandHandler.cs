@@ -2,7 +2,7 @@ using HomeBrokerItau.Modules.Cestas.Application.DTOs;
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Cestas.Domain.Events;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Application;
 using MediatR;
 using Microsoft.Extensions.Logging;
 

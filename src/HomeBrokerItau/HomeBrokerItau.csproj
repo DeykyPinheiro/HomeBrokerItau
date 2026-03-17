@@ -8,11 +8,14 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>.</DockerfileContext>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <NoWarn>$(NoWarn);1591;NU1603;NU1605</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="HomeBrokerItau.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="src\**\*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -33,6 +36,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
     <PackageReference Include="Quartz" Version="3.13.1" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
     <PackageReference Include="Serilog.Enrichers.CorrelationId" Version="3.0.1" />
@@ -45,13 +50,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BuildingBlocks\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\BuildingBlocks\BuildingBlocks.Application\BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\BuildingBlocks\BuildingBlocks.Infrastructure\BuildingBlocks.Infrastructure.csproj" />
-    <ProjectReference Include="..\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
-    <ProjectReference Include="..\Clientes\Clientes.Api\Clientes.Api.csproj" />
-    <ProjectReference Include="..\Clientes\Clientes.Infrastructure\Clientes.Infrastructure.csproj" />
-    <ProjectReference Include="..\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.BuildingBlocks\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.BuildingBlocks\BuildingBlocks.Application\BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.BuildingBlocks\BuildingBlocks.Infrastructure\BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Clientes\Clientes.Api\Clientes.Api.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Clientes\Clientes.Infrastructure\Clientes.Infrastructure.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Cestas\Cestas.Api\Cestas.Api.csproj" />
+    <ProjectReference Include="..\HomeBrokerItau.Modules.Cestas\Cestas.Infrastructure\Cestas.Infrastructure.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
     <ProjectReference Include="..\HomeBrokerItau.Modules.Distribuicao\HomeBrokerItau.Modules.Distribuicao.csproj" />

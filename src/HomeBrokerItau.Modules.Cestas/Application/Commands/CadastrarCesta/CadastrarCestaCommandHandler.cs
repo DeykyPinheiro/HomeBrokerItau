@@ -1,7 +1,7 @@
 using HomeBrokerItau.Modules.Cestas.Application.DTOs;
 using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 using MediatR;
 
 namespace HomeBrokerItau.Modules.Cestas.Application.Commands.CadastrarCesta;

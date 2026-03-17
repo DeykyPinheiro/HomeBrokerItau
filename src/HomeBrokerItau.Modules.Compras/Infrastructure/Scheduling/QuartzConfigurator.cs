@@ -15,7 +15,7 @@ public static class QuartzConfigurator
         {
             q.UsePersistentStore(store =>
             {
-                store.UseJsonSerializer();
+                store.UseNewtonsoftJsonSerializer();
                 store.UseMySqlConnector(mysql =>
                 {
                     mysql.ConnectionString = connectionString;

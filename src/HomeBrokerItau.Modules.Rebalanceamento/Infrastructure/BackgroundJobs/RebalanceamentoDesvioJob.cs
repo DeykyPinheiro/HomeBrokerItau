@@ -24,7 +24,8 @@ public class RebalanceamentoDesvioJob : IJob
         try
         {
             decimal limiar = 5.0m;
-            if (context.JobDetail.JobDataMap.TryGetValue("LimiarDesvioPercentual", out var limiarObj))
+            if (context.JobDetail?.JobDataMap != null
+                && context.JobDetail.JobDataMap.TryGetValue("LimiarDesvioPercentual", out var limiarObj))
             {
                 if (limiarObj is string limiarStr && decimal.TryParse(limiarStr, out var limiarParsed))
                 {
@@ -43,7 +44,7 @@ public class RebalanceamentoDesvioJob : IJob
 
             if (resultado.IsSuccess)
             {
-                var stats = resultado.Value;
+                var stats = resultado.Value!;
                 _logger.LogInformation(
                     "Job de rebalanceamento concluído. Analisados: {Analisados}, Rebalanceados: {Rebalanceados}, Sem desvio: {SemDesvio}, Valor Vendas: {ValorVendas:C}, Valor IR: {ValorIr:C}",
                     stats.TotalClientesAnalisados,

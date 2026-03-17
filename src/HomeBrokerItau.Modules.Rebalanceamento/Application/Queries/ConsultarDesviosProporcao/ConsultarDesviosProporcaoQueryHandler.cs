@@ -5,7 +5,7 @@ using CustodiaFilhote = HomeBrokerItau.Modules.Custodia.Domain.Entities.Custodia
 using HomeBrokerItau.Modules.Cotacoes.Application.Interfaces;
 using HomeBrokerItau.Modules.Rebalanceamento.Application.DTOs;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
-using BuildingBlocks.Application;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
 

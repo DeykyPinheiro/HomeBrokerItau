@@ -11,7 +11,8 @@ using HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.ValueObjects;
 using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Repositories;
-using BuildingBlocks.Application;
+using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Kafka;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -26,6 +27,7 @@ public class RebalancearPorDesvioProporcaoCommandHandler : IRequestHandler<Rebal
     private readonly IAnalisadorDesvioProporcaoService _analisadorDesvio;
     private readonly ICalculadoraIrVendaService _calculadoraIr;
     private readonly IRebalanceamentoDesvioRepository _rebalanceamentoDesvioRepository;
+    private readonly IIrVendaProducer _irVendaProducer;
     private readonly ILogger<RebalancearPorDesvioProporcaoCommandHandler> _logger;
 
     public RebalancearPorDesvioProporcaoCommandHandler(
@@ -36,6 +38,7 @@ public class RebalancearPorDesvioProporcaoCommandHandler : IRequestHandler<Rebal
         IAnalisadorDesvioProporcaoService analisadorDesvio,
         ICalculadoraIrVendaService calculadoraIr,
         IRebalanceamentoDesvioRepository rebalanceamentoDesvioRepository,
+        IIrVendaProducer irVendaProducer,
         ILogger<RebalancearPorDesvioProporcaoCommandHandler> logger)
     {
         _clienteQueryRepository = clienteQueryRepository;
@@ -45,6 +48,7 @@ public class RebalancearPorDesvioProporcaoCommandHandler : IRequestHandler<Rebal
         _analisadorDesvio = analisadorDesvio;
         _calculadoraIr = calculadoraIr;
         _rebalanceamentoDesvioRepository = rebalanceamentoDesvioRepository;
+        _irVendaProducer = irVendaProducer;
         _logger = logger;
     }
 

@@ -33,13 +33,13 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\HomeBrokerItau\HomeBrokerItau.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Compras\HomeBrokerItau.Modules.Compras.csproj" />
-    <ProjectReference Include="..\..\src\Clientes\Clientes.Application\Clientes.Application.csproj" />
-    <ProjectReference Include="..\..\src\Clientes\Clientes.Domain\Clientes.Domain.csproj" />
-    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\HomeBrokerItau.Modules.Cestas.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Clientes\Clientes.Application\Clientes.Application.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Clientes\Clientes.Domain\Clientes.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\Cestas.Application\Cestas.Application.csproj" />
+    <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cestas\Cestas.Contracts\Cestas.Contracts.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Cotacoes\HomeBrokerItau.Modules.Cotacoes.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Custodia\HomeBrokerItau.Modules.Custodia.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.IR\HomeBrokerItau.Modules.IR.csproj" />
-    <ProjectReference Include="..\..\src\HomeBrokerItau.Shared\HomeBrokerItau.Shared.csproj" />
     <ProjectReference Include="..\..\src\HomeBrokerItau.Modules.Rebalanceamento\HomeBrokerItau.Modules.Rebalanceamento.csproj" />
   </ItemGroup>
 

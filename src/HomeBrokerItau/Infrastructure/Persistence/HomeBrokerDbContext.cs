@@ -1,3 +1,6 @@
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain.ValueObjects;
+using HomeBrokerItau.Modules.BuildingBlocks.Infrastructure.Outbox;
 using HomeBrokerItau.Modules.Cestas.Domain.Entities;
 using HomeBrokerItau.Modules.Clientes.Domain.Entities;
 using HomeBrokerItau.Modules.Clientes.Infrastructure.Persistence.Configurations;
@@ -5,7 +8,6 @@ using HomeBrokerItau.Modules.Compras.Domain.Entities;
 using HomeBrokerItau.Modules.Cotacoes.Domain.Entities;
 using HomeBrokerItau.Modules.Custodia.Domain.Entities;
 using HomeBrokerItau.Modules.IR.Domain.Entities;
-using HomeBrokerItau.Shared.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
 namespace HomeBrokerItau.Infrastructure.Persistence;
@@ -32,6 +34,11 @@ public class HomeBrokerDbContext : DbContext
         // Ignorar Value Objects - eles serão mapeados via Value Converters
         modelBuilder.Ignore<CPF>();
         modelBuilder.Ignore<Email>();
+        // DomainEvent não é entidade persistida; apenas transportada em memória
+        modelBuilder.Ignore<DomainEvent>();
+
+        // Outbox (BuildingBlocks)
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
 
         // Aplicar configurações de cada módulo (assemblies separados)
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClienteConfiguration).Assembly);

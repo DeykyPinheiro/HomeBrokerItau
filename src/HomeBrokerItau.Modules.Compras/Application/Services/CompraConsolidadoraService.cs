@@ -1,5 +1,4 @@
-using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
-using HomeBrokerItau.Modules.Cestas.Domain.Entities;
+using HomeBrokerItau.Modules.Cestas.Contracts.Interfaces;
 using HomeBrokerItau.Modules.Clientes.Contracts.Interfaces;
 using HomeBrokerItau.Modules.Compras.Application.DTOs;
 using Microsoft.Extensions.Logging;
@@ -9,16 +8,16 @@ namespace HomeBrokerItau.Modules.Compras.Application.Services;
 public class CompraConsolidadoraService : ICompraConsolidadoraService
 {
     private readonly IClienteQueryRepository _clienteQueryRepository;
-    private readonly ICestaRepository _cestaRepository;
+    private readonly ICestaQueryRepository _cestaQueryRepository;
     private readonly ILogger<CompraConsolidadoraService> _logger;
 
     public CompraConsolidadoraService(
         IClienteQueryRepository clienteQueryRepository,
-        ICestaRepository cestaRepository,
+        ICestaQueryRepository cestaQueryRepository,
         ILogger<CompraConsolidadoraService> logger)
     {
         _clienteQueryRepository = clienteQueryRepository;
-        _cestaRepository = cestaRepository;
+        _cestaQueryRepository = cestaQueryRepository;
         _logger = logger;
     }
 
@@ -70,20 +69,19 @@ public class CompraConsolidadoraService : ICompraConsolidadoraService
     {
         _logger.LogInformation("Iniciando consolidação de compra para cesta {CestaId}", cestaId);
 
-        var cesta = await _cestaRepository.ObterPorIdAsync(cestaId, cancellationToken);
-        if (cesta == null)
+        var cestaDto = await _cestaQueryRepository.GetByIdAsync(cestaId, cancellationToken);
+        if (cestaDto == null)
         {
             throw new InvalidOperationException($"Cesta {cestaId} não encontrada");
         }
 
-        _logger.LogInformation("Cesta ativa: {CestaId} com {QuantidadeAtivos} ativos", cestaId, cesta.Ativos.Count);
+        _logger.LogInformation("Cesta ativa: {CestaId} com {QuantidadeAtivos} ativos", cestaId, cestaDto.Ativos.Count);
 
-        // Calcular valor alocado por ativo baseado nos percentuais da cesta
-        var ativosConsolidados = cesta.Ativos.Select(ativo => new AtivoConsolidadoDto
+        var ativosConsolidados = cestaDto.Ativos.Select(ativo => new AtivoConsolidadoDto
         {
-            Ticker = ativo.Ticker,
-            Percentual = ativo.PercentualAlocacao,
-            ValorAlocado = agrupamento.ValorTotalConsolidado * (ativo.PercentualAlocacao / 100)
+            Ticker = ativo.CodigoAtivo,
+            Percentual = ativo.Percentual,
+            ValorAlocado = agrupamento.ValorTotalConsolidado * (ativo.Percentual / 100)
         }).ToList();
 
         return new ConsolidacaoCompraDto

@@ -1,5 +1,5 @@
 using HomeBrokerItau.Modules.IR.Domain.Enums;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.IR.Domain.Entities;
 

@@ -10,7 +10,8 @@ using HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Services;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.ValueObjects;
 using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Repositories;
-using BuildingBlocks.Application;
+using HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Kafka;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using CustodiaFilhote = HomeBrokerItau.Modules.Custodia.Domain.Entities.CustodiaFilhote;
@@ -27,6 +28,7 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
     private readonly ICalculadoraRebalanceamentoService _calculadoraRebalanceamento;
     private readonly ICalculadoraIrVendaService _calculadoraIr;
     private readonly IRebalanceamentoRepository _rebalanceamentoRepository;
+    private readonly IIrVendaProducer _irVendaProducer;
     private readonly ILogger<RebalancearPorMudancaCestaCommandHandler> _logger;
 
     public RebalancearPorMudancaCestaCommandHandler(
@@ -37,6 +39,7 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
         ICalculadoraRebalanceamentoService calculadoraRebalanceamento,
         ICalculadoraIrVendaService calculadoraIr,
         IRebalanceamentoRepository rebalanceamentoRepository,
+        IIrVendaProducer irVendaProducer,
         ILogger<RebalancearPorMudancaCestaCommandHandler> logger)
     {
         _cestaRepository = cestaRepository;
@@ -46,6 +49,7 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
         _calculadoraRebalanceamento = calculadoraRebalanceamento;
         _calculadoraIr = calculadoraIr;
         _rebalanceamentoRepository = rebalanceamentoRepository;
+        _irVendaProducer = irVendaProducer;
         _logger = logger;
     }
 
@@ -131,7 +135,7 @@ public class RebalancearPorMudancaCestaCommandHandler : IRequestHandler<Rebalanc
                     await _irVendaProducer.ProduceAsync(new IrVendaDto
                     {
                         ClienteId = cliente.Id,
-                        Cpf = cliente.Cpf.Valor,
+                        Cpf = cliente.Cpf,
                         MesReferencia = request.DataRebalanceamento.ToString("yyyy-MM"),
                         TotalVendasMes = calculoIr.TotalVendasMes,
                         LucroLiquido = calculoIr.LucroTotal,

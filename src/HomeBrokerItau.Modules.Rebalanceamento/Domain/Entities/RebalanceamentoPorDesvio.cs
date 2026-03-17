@@ -1,7 +1,7 @@
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Enums;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Events;
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.ValueObjects;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
 

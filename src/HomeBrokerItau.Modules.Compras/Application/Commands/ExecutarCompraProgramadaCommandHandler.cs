@@ -6,10 +6,8 @@ using HomeBrokerItau.Modules.Compras.Domain.Enums;
 using HomeBrokerItau.Modules.Compras.Domain.Services;
 using HomeBrokerItau.Modules.Compras.Application.Services;
 using HomeBrokerItau.Modules.Compras.Application.DTOs;
-using HomeBrokerItau.Modules.Cestas.Application.Interfaces;
-using HomeBrokerItau.Modules.Clientes.Domain.Entities;
-using HomeBrokerItau.Modules.Cestas.Domain.Entities;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.Cestas.Contracts.Interfaces;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Commands;
 
@@ -22,7 +20,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
     private readonly IDistribuidorProporcionalService _distribuidorProporcionalService;
     private readonly IDistribuidorCustodiaService _distribuidorCustodiaService;
     private readonly IExecutorCompraService _executorCompraService;
-    private readonly ICestaRepository _cestaRepository;
+    private readonly ICestaQueryRepository _cestaQueryRepository;
     private readonly ILogger<ExecutarCompraProgramadaCommandHandler> _logger;
 
     public ExecutarCompraProgramadaCommandHandler(
@@ -33,7 +31,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         IDistribuidorProporcionalService distribuidorProporcionalService,
         IDistribuidorCustodiaService distribuidorCustodiaService,
         IExecutorCompraService executorCompraService,
-        ICestaRepository cestaRepository,
+        ICestaQueryRepository cestaQueryRepository,
         ILogger<ExecutarCompraProgramadaCommandHandler> logger)
     {
         _compraRepository = compraRepository;
@@ -43,7 +41,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         _distribuidorProporcionalService = distribuidorProporcionalService;
         _distribuidorCustodiaService = distribuidorCustodiaService;
         _executorCompraService = executorCompraService;
-        _cestaRepository = cestaRepository;
+        _cestaQueryRepository = cestaQueryRepository;
         _logger = logger;
     }
 
@@ -92,7 +90,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         _logger.LogInformation("Valor total consolidado: {ValorTotal:C}", agrupamento.ValorTotalConsolidado);
 
         // 3. Buscar cesta ativa atual
-        var cestaAtiva = await _cestaRepository.ObterCestaAtivaAsync(cancellationToken);
+        var cestaAtiva = await _cestaQueryRepository.GetAtivaAsync(cancellationToken);
 
         if (cestaAtiva == null)
         {
@@ -106,7 +104,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         _logger.LogInformation("Cesta ativa: {CestaId} com {QuantidadeAtivos} ativos", cestaAtiva.Id, cestaAtiva.Ativos.Count);
 
         // 4. Calcular consolidação por ativo (percentuais da cesta)
-        var consolidacao = await _consolidadoraService.ConsolidarCompraAsync(agrupamento, cestaAtiva.Id, cancellationToken);
+        var consolidacao = await _consolidadoraService.ConsolidarCompraAsync(agrupamento, cestaAtiva!.Id, cancellationToken);
 
         // 5. Calcular proporções (RN-034, RN-035)
         var proporcoes = _calculadoraProporcaoService.CalcularProporcoes(agrupamento.Clientes);
@@ -194,7 +192,7 @@ public class ExecutarCompraProgramadaCommandHandler : IRequestHandler<ExecutarCo
         {
             TotalClientes = agrupamento.TotalClientes,
             ValorTotalConsolidado = agrupamento.ValorTotalConsolidado,
-            CestaId = cestaAtiva.Id,
+            CestaId = cestaAtiva!.Id,
             DataExecucao = DateTime.Now,
             Sucesso = true,
             TotalAtivosDistribuidos = resultadoDistribuicao.TotalAtivosDistribuidos,

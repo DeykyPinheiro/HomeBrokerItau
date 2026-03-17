@@ -1,5 +1,5 @@
 using HomeBrokerItau.Modules.Rebalanceamento.Domain.Entities;
-using HomeBrokerItau.Shared.Abstractions;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Rebalanceamento.Infrastructure.Repositories;
 

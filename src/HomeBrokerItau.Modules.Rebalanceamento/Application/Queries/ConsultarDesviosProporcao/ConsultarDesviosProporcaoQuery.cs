@@ -1,5 +1,5 @@
 using HomeBrokerItau.Modules.Rebalanceamento.Application.DTOs;
-using BuildingBlocks.Application;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 using MediatR;
 
 namespace HomeBrokerItau.Modules.Rebalanceamento.Application.Queries.ConsultarDesviosProporcao;

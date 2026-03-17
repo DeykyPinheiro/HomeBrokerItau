@@ -1,5 +1,5 @@
-using BuildingBlocks.Infrastructure;
-using HomeBrokerItau.Modules.Cestas;
+using HomeBrokerItau.Modules.BuildingBlocks.Infrastructure;
+using HomeBrokerItau.Modules.Cestas.Infrastructure;
 using HomeBrokerItau.Modules.Clientes.Infrastructure;
 using HomeBrokerItau.Modules.Compras;
 using HomeBrokerItau.Modules.Cotacoes;
@@ -8,7 +8,6 @@ using HomeBrokerItau.Modules.Distribuicao;
 using HomeBrokerItau.Extensions;
 using HomeBrokerItau.Modules.IR;
 using HomeBrokerItau.Modules.Rebalanceamento;
-using HomeBrokerItau.Shared;
 using HomeBrokerItau.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
@@ -42,6 +41,7 @@ try
         .ConfigureApplicationPartManager(manager =>
         {
             manager.ApplicationParts.Add(new Microsoft.AspNetCore.Mvc.ApplicationParts.AssemblyPart(typeof(HomeBrokerItau.Modules.Clientes.API.Controllers.ClientesController).Assembly));
+            manager.ApplicationParts.Add(new Microsoft.AspNetCore.Mvc.ApplicationParts.AssemblyPart(typeof(HomeBrokerItau.Modules.Cestas.API.Controllers.CestasController).Assembly));
         });
 
     // Configurar Building Blocks Infrastructure
@@ -64,7 +64,6 @@ try
     if (!migrateOnly)
     {
         builder.Services
-            .AddSharedModule()
             .AddClientesModule(builder.Configuration.GetConnectionString("Default")!)
             .AddCestasModule()
             .AddCustodiaModule()

@@ -1,5 +1,5 @@
 using HomeBrokerItau.Modules.Cestas.Application.DTOs;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Application;
 using MediatR;
 
 namespace HomeBrokerItau.Modules.Cestas.Application.Commands.AlterarCesta;

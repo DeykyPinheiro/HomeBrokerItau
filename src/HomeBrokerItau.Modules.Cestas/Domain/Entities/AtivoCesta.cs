@@ -1,4 +1,5 @@
-using BuildingBlocks.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Cestas.Domain.Entities;
 
@@ -13,7 +14,7 @@ public class AtivoCesta : Entity
 
     private AtivoCesta() { }
 
-    public static BuildingBlocks.Application.Result<AtivoCesta> Criar(string ticker, decimal percentual, int ordem)
+    public static Result<AtivoCesta> Criar(string ticker, decimal percentual, int ordem)
     {
         var erros = new List<string>();
 

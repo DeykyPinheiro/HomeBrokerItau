@@ -2,7 +2,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using HomeBrokerItau.Modules.Compras.Application.DTOs;
 using HomeBrokerItau.Modules.Compras.Domain.Repositories;
-using HomeBrokerItau.Shared.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 
 namespace HomeBrokerItau.Modules.Compras.Application.Commands.ExecutarCompraManual;
 

@@ -1,4 +1,4 @@
-using BuildingBlocks.Domain;
+using HomeBrokerItau.Modules.BuildingBlocks.Domain;
 using HomeBrokerItau.Modules.Cestas.Domain.Enums;
 using HomeBrokerItau.Modules.Cestas.Domain.Events;
 using HomeBrokerItau.Modules.Cestas.Domain.Exceptions;
