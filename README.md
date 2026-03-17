@@ -30,6 +30,13 @@ Para rodar em background:
 docker compose up --build -d
 ```
 
+Para validar que subiu sem intervenção manual:
+
+- `docker compose ps` deve mostrar `api` como **healthy**
+- Swagger: `http://localhost:5160/swagger`
+- Health: `http://localhost:5160/health/live`
+- Kafka UI: `http://localhost:8080`
+
 Para parar tudo:
 
 ```bash
@@ -55,7 +62,7 @@ docker compose down -v
 
 ## Variáveis de ambiente
 
-As variáveis abaixo podem ser sobrescritas criando um arquivo `.env` na pasta `HomeBrokerItau`:
+As variáveis abaixo podem ser sobrescritas criando um arquivo `.env` na pasta `HomeBrokerItau` (há um exemplo em `.env.example`):
 
 ```env
 MYSQL_ROOT_PASSWORD=root
@@ -67,9 +74,9 @@ MYSQL_DATABASE=homebrokeritau
 ```
 src/
 ├── HomeBrokerItau/               # API principal (entry point)
-├── HomeBrokerItau.Shared/        # Infraestrutura compartilhada e DbContext
-├── HomeBrokerItau.Modules.Clientes/
-├── HomeBrokerItau.Modules.Cestas/
+├── HomeBrokerItau.Modules.BuildingBlocks/
+├── HomeBrokerItau.Modules.Clientes/  # Clientes.* (Api/Contracts/Domain/Application/Infrastructure)
+├── HomeBrokerItau.Modules.Cestas/    # Cestas.* (Api/Contracts/Domain/Application/Infrastructure)
 ├── HomeBrokerItau.Modules.Compras/
 ├── HomeBrokerItau.Modules.Cotacoes/
 ├── HomeBrokerItau.Modules.Custodia/
@@ -77,3 +84,7 @@ src/
 ├── HomeBrokerItau.Modules.IR/
 └── HomeBrokerItau.Modules.Rebalanceamento/
 ```
+
+## Conflito de portas
+
+Se alguma porta já estiver em uso (ex.: `8080`), ajuste no `docker-compose.yml` e atualize os links acima.

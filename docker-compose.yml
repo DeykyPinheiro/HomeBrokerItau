@@ -28,8 +28,10 @@ services:
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
+      # Necessário para permitir healthcheck via comandos "4lw" (ex.: ruok)
+      KAFKA_OPTS: "-Dzookeeper.4lw.commands.whitelist=ruok,srvr,stat"
     healthcheck:
-      test: ["CMD", "bash", "-c", "echo srvr | zookeeper-shell localhost:2181 2>/dev/null | grep -q Mode || exit 1"]
+      test: ["CMD", "bash", "-c", "printf 'ruok\\n' | nc -w 2 localhost 2181 | grep -q imok"]
       interval: 10s
       timeout: 10s
       retries: 10
@@ -108,7 +110,7 @@ services:
       mysql:
         condition: service_healthy
     entrypoint: ["dotnet", "HomeBrokerItau.dll", "--migrate-only"]
-    restart: "no"
+    restart: on-failure
     networks:
       - homebroker-net
 
@@ -133,7 +135,7 @@ services:
       migrations:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health/live || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health/live || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
